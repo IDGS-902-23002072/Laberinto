@@ -13,6 +13,9 @@
 [ext_resource type="PackedScene" path="res://scenes/pause_menu.tscn" id="11_pause"]
 [ext_resource type="PackedScene" path="res://scenes/game_over.tscn" id="12_gameover"]
 [ext_resource type="PackedScene" path="res://scenes/victory.tscn" id="13_victory"]
+[ext_resource type="PackedScene" path="res://scenes/guardian.tscn" id="14_guardian"]
+[ext_resource type="PackedScene" path="res://scenes/sanctuary.tscn" id="15_sanctuary"]
+[ext_resource type="NavigationMesh" path="res://navigation/maze_nav.tres" id="16_nav"]
 
 [sub_resource type="ProceduralSkyMaterial" id="SkyMat"]
 sky_top_color = Color(0.035, 0.055, 0.09, 1)
@@ -64,7 +67,10 @@ light_energy = 1.15
 shadow_enabled = true
 directional_shadow_max_distance = 90.0
 
-[node name="Maze" parent="." instance=ExtResource("2_maze")]
+[node name="Navigation" type="NavigationRegion3D" parent="."]
+navigation_mesh = ExtResource("16_nav")
+
+[node name="Maze" parent="Navigation" instance=ExtResource("2_maze")]
 
 [node name="Player" parent="." instance=ExtResource("3_player")]
 position = Vector3(-28.000, 0.05, -28.000)
@@ -170,6 +176,46 @@ position = Vector3(28.000, 0, -20.000)
 
 [node name="Hazard_6" parent="Hazards" instance=ExtResource("8_hazard")]
 position = Vector3(-4.000, 0, 20.000)
+
+[node name="PatrolPoints" type="Node3D" parent="."]
+
+[node name="Patrol_0" type="Marker3D" parent="PatrolPoints"]
+position = Vector3(0, 0, -24)
+
+[node name="Patrol_1" type="Marker3D" parent="PatrolPoints"]
+position = Vector3(24, 0, -24)
+
+[node name="Patrol_2" type="Marker3D" parent="PatrolPoints"]
+position = Vector3(24, 0, 0)
+
+[node name="Patrol_3" type="Marker3D" parent="PatrolPoints"]
+position = Vector3(8, 0, 20)
+
+[node name="Patrol_4" type="Marker3D" parent="PatrolPoints"]
+position = Vector3(-20, 0, 20)
+
+[node name="Patrol_5" type="Marker3D" parent="PatrolPoints"]
+position = Vector3(-20, 0, -4)
+
+[node name="Patrol_6" type="Marker3D" parent="PatrolPoints"]
+position = Vector3(4, 0, 8)
+
+[node name="Patrol_7" type="Marker3D" parent="PatrolPoints"]
+position = Vector3(-4, 0, -20)
+
+[node name="Guardian" parent="." instance=ExtResource("14_guardian")]
+position = Vector3(28.0, 0.05, 28.0)
+
+[node name="Sanctuaries" type="Node3D" parent="."]
+
+[node name="Sanctuary_0" parent="Sanctuaries" instance=ExtResource("15_sanctuary")]
+position = Vector3(-26.9, 0, -23.1)
+
+[node name="Sanctuary_1" parent="Sanctuaries" instance=ExtResource("15_sanctuary")]
+position = Vector3(-10.9, 0, -16.9)
+
+[node name="Sanctuary_2" parent="Sanctuaries" instance=ExtResource("15_sanctuary")]
+position = Vector3(21.1, 0, 27.1)
 
 [node name="ExitDoor" parent="." instance=ExtResource("9_door")]
 position = Vector3(28.0, 0, 30.0)

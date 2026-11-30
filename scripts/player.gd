@@ -4,6 +4,12 @@ extends CharacterBody3D
 
 signal damaged
 signal jumped
+signal noise_emitted(radius: float)
+
+const RUN_NOISE_INTERVAL := 0.35
+const RUN_NOISE_RADIUS := 8.0
+const LAND_NOISE_RADIUS := 10.0
+const DAMAGE_NOISE_RADIUS := 12.0
 
 @export var walk_speed := 4.3
 @export var run_speed := 7.2
@@ -26,6 +32,9 @@ var _invulnerable := 0.0
 var _anim_time := 0.0
 var _move_phase := 0.0
 var _base_model_y := 0.0
+var _run_noise_timer := 0.0
+var _footstep_timer := 0.0
+var _was_on_floor := true
 
 
 func _ready() -> void:
@@ -70,7 +79,7 @@ func _physics_process(delta: float) -> void:
 	if moving:
 		move_direction = move_direction.normalized()
 
-	var running := Input.is_action_pressed("run")
+	var running := Input.is_action_pressed("run") and moving and not GameState.stamina_exhausted
 	var target_speed := run_speed if running else walk_speed
 	var accel := ground_acceleration if is_on_floor() else air_acceleration
 
@@ -86,6 +95,8 @@ func _physics_process(delta: float) -> void:
 		Sfx.play("jump")
 
 	move_and_slide()
+	_update_stamina(delta, running)
+	_update_noise(delta, running, moving)
 
 	if moving:
 		var target_yaw := atan2(-move_direction.x, -move_direction.z)
@@ -94,14 +105,56 @@ func _physics_process(delta: float) -> void:
 	_update_animation(delta, moving)
 
 
-func take_damage() -> void:
+func take_damage(source: String = "", from: Vector3 = Vector3.ZERO) -> void:
 	if _invulnerable > 0.0 or not GameState.running:
 		return
 	_invulnerable = 1.6
 	damaged.emit()
+	noise_emitted.emit(DAMAGE_NOISE_RADIUS)
 	GameState.lose_life()
+	if source == "guardian" and from != Vector3.ZERO:
+		var push := global_position - from
+		push.y = 0.0
+		if push.length_squared() > 0.001:
+			velocity += push.normalized() * 5.0
 	if camera_rig != null and camera_rig.has_method("add_shake"):
 		camera_rig.add_shake(0.35)
+
+
+func _update_stamina(delta: float, running: bool) -> void:
+	var value := GameState.stamina
+	var exhausted := GameState.stamina_exhausted
+	if running:
+		value -= GameState.STAMINA_DRAIN * delta
+		if value <= 0.0:
+			value = 0.0
+			exhausted = true
+			GameState.message_requested.emit("Estás agotado: recupera el aliento antes de volver a correr.", Color(1.0, 0.55, 0.35))
+			Sfx.play("exhausted")
+	else:
+		value += GameState.STAMINA_REGEN * delta
+		if exhausted and value >= GameState.STAMINA_RECOVER:
+			exhausted = false
+	GameState.set_stamina(value, exhausted)
+
+
+func _update_noise(delta: float, running: bool, moving: bool) -> void:
+	_run_noise_timer -= delta
+	_footstep_timer -= delta
+
+	if running and _run_noise_timer <= 0.0:
+		_run_noise_timer = RUN_NOISE_INTERVAL
+		noise_emitted.emit(RUN_NOISE_RADIUS)
+
+	var on_floor := is_on_floor()
+	if on_floor and not _was_on_floor:
+		noise_emitted.emit(LAND_NOISE_RADIUS)
+		Sfx.play("step", randf_range(0.85, 0.95))
+	_was_on_floor = on_floor
+
+	if moving and on_floor and _footstep_timer <= 0.0:
+		_footstep_timer = 0.42 if not running else 0.28
+		Sfx.play("step", randf_range(0.92, 1.08))
 
 
 func _update_animation(delta: float, moving: bool) -> void:

@@ -11,6 +11,11 @@ extends Node3D
 @onready var exit_door: Node3D = $ExitDoor
 @onready var sun: DirectionalLight3D = $Sun
 @onready var world_environment: WorldEnvironment = $WorldEnvironment
+@onready var navigation: NavigationRegion3D = $Navigation
+@onready var guardian: CharacterBody3D = $Guardian
+@onready var sanctuaries: Node3D = $Sanctuaries
+
+var _heartbeat_timer := 0.0
 
 
 func _ready() -> void:
@@ -39,7 +44,10 @@ func _ready() -> void:
 	GameState.key_changed.connect(_on_key_changed)
 
 	_apply_graphics_settings()
+	_setup_survival_mode()
 	hud.set_objective("Encuentra la llave y escapa del laberinto")
+	if GameState.is_guardian_mode():
+		hud.set_objective("Encuentra la llave, evita al Guardián y escapa")
 	hud.show_message("Alex despierta atrapado en las ruinas... encuentra la llave para escapar.", Color(0.95, 0.86, 0.62))
 	Sfx.play("start")
 
@@ -47,6 +55,7 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	if not GameState.running:
 		return
+	_update_danger(delta)
 	GameState.time_left -= delta
 	if GameState.time_left <= 0.0:
 		GameState.set_time(0.0)
@@ -127,6 +136,7 @@ func _on_exit_reached() -> void:
 func _on_run_ended(won: bool, reason: String) -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	hud.hide_prompt()
+	hud.set_danger(0.0)
 	get_tree().paused = false
 	if won:
 		Sfx.play("victory")
@@ -134,6 +144,44 @@ func _on_run_ended(won: bool, reason: String) -> void:
 	else:
 		Sfx.play("defeat")
 		game_over_screen.show_result(reason)
+
+
+func _setup_survival_mode() -> void:
+	if not GameState.is_guardian_mode():
+		guardian.set_physics_process(false)
+		guardian.queue_free()
+		sanctuaries.queue_free()
+		hud.set_survival_ui_visible(false)
+		return
+
+	guardian.set_patrol_points($PatrolPoints.get_children())
+	guardian.chase_started.connect(_on_guardian_chase_started)
+	player.noise_emitted.connect(guardian.on_noise)
+	for sanctuary in sanctuaries.get_children():
+		if sanctuary.has_signal("life_restored"):
+			sanctuary.life_restored.connect(_on_life_restored)
+
+
+func _update_danger(delta: float) -> void:
+	if guardian == null or not is_instance_valid(guardian):
+		hud.set_danger(0.0)
+		return
+	var distance := guardian.global_position.distance_to(player.global_position)
+	var danger := clampf(1.0 - (distance - 3.0) / 9.0, 0.0, 1.0)
+	hud.set_danger(danger)
+	_heartbeat_timer -= delta
+	if danger > 0.55 and _heartbeat_timer <= 0.0:
+		_heartbeat_timer = 0.9 - danger * 0.4
+		Sfx.play("heartbeat")
+
+
+func _on_guardian_chase_started() -> void:
+	hud.show_message("¡El Guardián te ha visto! Huye o busca un brasero refugio.", Color(1.0, 0.35, 0.28))
+
+
+func _on_life_restored() -> void:
+	if guardian != null and is_instance_valid(guardian) and guardian.has_method("reset_aggro"):
+		guardian.reset_aggro()
 
 
 func _apply_graphics_settings() -> void:

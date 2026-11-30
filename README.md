@@ -1,6 +1,6 @@
 # El Laberinto Perdido
 
-Videojuego 3D de aventura y exploración en **tercera persona**, desarrollado en **Godot 4.7** con **GDScript**. Alex, un explorador, queda atrapado en un antiguo laberinto de ruinas: debe reunir monedas y cristales, encontrar la llave, evitar las trampas y cruzar la puerta de salida antes de que se agoten los 5 minutos.
+Videojuego 3D de aventura y exploración en **tercera persona**, desarrollado en **Godot 4.7** con **GDScript**. Alex, un explorador, queda atrapado en un antiguo laberinto de ruinas: debe reunir monedas y cristales, encontrar la llave, evitar las trampas y cruzar la puerta de salida antes de que se agoten los 5 minutos. Incluye un modo opcional **Ruinas Vivas** con un Guardián que patrulla y persigue al jugador, aguante al correr, ruido y braseros-refugio.
 
 > El proyecto está construido con escenas y nodos reales, visibles y editables en Godot.
 > No es una demostración de código ni depende de un ejecutable externo.
@@ -49,6 +49,8 @@ Para jugarlo en Windows: descomprime el ZIP y ejecuta `ElLaberintoPerdido.exe`. 
 
 Las acciones están configuradas en el **Input Map** de `project.godot` con códigos de tecla físicos.
 
+En el modo **Ruinas Vivas**, correr consume aguante y genera ruido que atrae al Guardián; saltar y recibir daño también hacen ruido. El aguante se recupera caminando o parado.
+
 ---
 
 ## 3. Objetivo y reglas
@@ -62,6 +64,10 @@ Las acciones están configuradas en el **Input Map** de `project.godot` con cód
 - **Tiempo:** 5 minutos. Si llega a cero, se muestra la pantalla de derrota.
 - **Victoria:** abrir la puerta con E y cruzarla.
 - **Derrota:** quedarse sin vidas o sin tiempo.
+- **Modos:** `Clásico` (el juego original) y `Ruinas Vivas` (supervivencia con Guardián, aguante y refugios). Se elige en Opciones.
+- **Guardián:** patrulla los pasillos, oye el ruido, persigue al jugador si lo ve y quita una vida al alcance. Empieza en la esquina opuesta al jugador y respeta 2,5 s de gracia y una zona segura de 6 m junto al inicio.
+- **Aguante:** 100 unidades; correr gasta 20/s, recuperar 12/s y, al agotarse, hay que recuperar 25 antes de volver a correr.
+- **Refugios:** 3 braseros azules devuelven una vida cada uno (una vez por partida) y hacen que el Guardián pierda el rastro.
 
 ---
 
@@ -83,6 +89,8 @@ el-laberinto-perdido/
 │   ├── key.tscn
 │   ├── hazard.tscn
 │   ├── exit_door.tscn
+│   ├── guardian.tscn
+│   ├── sanctuary.tscn
 │   ├── hud.tscn
 │   ├── pause_menu.tscn
 │   ├── game_over.tscn
@@ -99,6 +107,8 @@ el-laberinto-perdido/
 │   ├── key.gd
 │   ├── hazard.gd
 │   ├── exit_door.gd
+│   ├── guardian.gd
+│   ├── sanctuary.gd
 │   ├── hud.gd
 │   ├── lives_display.gd
 │   ├── main_menu.gd
@@ -107,13 +117,15 @@ el-laberinto-perdido/
 │   ├── game_over.gd
 │   ├── victory.gd
 │   └── torch.gd
+├── navigation/
+│   └── maze_nav.tres        (malla de navegación horneada del laberinto)
 ├── shaders/
 │   ├── stone_wall.gdshader
 │   └── stone_floor.gdshader
 ├── themes/
 │   └── ui_theme.tres
 └── tools/
-    └── selftest.tscn / selftest.gd
+	└── selftest.tscn / selftest.gd
 ```
 
 ---
@@ -127,6 +139,9 @@ el-laberinto-perdido/
 - **coin.tscn / crystal.tscn / key.tscn:** objetos coleccionables con `Area3D`, giro, flotación, luz/emisión, sonido y efecto de recogida.
 - **hazard.tscn:** trampa de pinchos con runa roja, luz pulsante y daño periódico seguro.
 - **exit_door.tscn:** puerta cerrada con marco, paneles, runas, antorchas, detección de interacción y zona de salida.
+- **guardian.tscn / guardian.gd:** enemigo con mallas primitivas, `NavigationAgent3D`, estados patrulla/investigación/persecución/búsqueda, detección por cono y línea de visión, oído, ataque con enfriamiento y luz que se enciende al perseguir.
+- **sanctuary.tscn / sanctuary.gd:** braseros-refugio que devuelven una vida una vez y reinician al Guardián.
+- **navigation/maze_nav.tres:** malla de navegación horneada una sola vez (566 vértices) sobre las 107 paredes y el suelo.
 - **hud.tscn:** puntuación, vidas dibujadas por código, tiempo, monedas, cristales, llave, objetivo, controles, mensajes, aviso de interacción y flash de daño.
 - **pause_menu.tscn / game_over.tscn / victory.tscn:** pantallas de pausa, derrota y victoria, funcionales y con botones de reinicio/menú.
 
@@ -148,13 +163,18 @@ el-laberinto-perdido/
 - **Victoria y derrota:** pantallas con estadísticas finales, bonus por tiempo y botones para reintentar o volver al menú.
 - **Pausa real:** Esc detiene el árbol de escena; el menú de pausa funciona con `process_mode = ALWAYS`.
 - **HUD completo** y temas visuales coherentes con la ambientación.
-- **Audio sintetizado:** moneda, cristal, llave, salto, daño, puerta, victoria, derrota y clics de menú. Sin archivos de audio externos.
+- **Modo Ruinas Vivas:** Guardián con navegación real por los pasillos, cono de visión de 100° y 11 m, oído, pérdida de rastro, ataque con enfriamiento y zonas seguras para evitar muertes injustas al empezar.
+- **Aguante y ruido:** correr consume aguante y hace ruido; caminar es silencioso pero más lento que el Guardián (4,3 vs 5,2 m/s), y correr es más rápido (7,2 m/s) pero limitado por el aguante.
+- **Refugios:** los braseros azules curan una vida una vez y reinician la IA del Guardián.
+- **Feedback de tensión:** barra de aguante, aviso "¡EL GUARDIÁN TE PERSIGUE!", viñeta roja proporcional a la cercanía y latidos cada vez más rápidos.
+- **Audio sintetizado:** moneda, cristal, llave, salto, daño, puerta, victoria, derrota, clics de menú, pasos, agotamiento, latidos y sonidos 3D del Guardián. Sin archivos de audio externos.
 
 ---
 
 ## 7. Arquitectura
 
-- `GameState` (autoload) centraliza puntuación, vidas, monedas, cristales, llave, tiempo y preferencias, y emite señales para desacoplar la UI del gameplay.
+- `GameState` (autoload) centraliza puntuación, vidas, monedas, cristales, llave, tiempo, aguante, modo de juego y preferencias, y emite señales (`stamina_changed`, `guardian_alert_changed`, etc.) para desacoplar la UI del gameplay.
+- `Game` hornea la navegación desde el recurso `maze_nav.tres`, conecta el ruido del jugador con el Guardián y desactiva todos los sistemas de supervivencia en el modo Clásico.
 - `Sfx` (autoload) genera y reproduce varios efectos de sonido con `AudioStreamWAV`.
 - `Game` conecta las señales de jugador, puerta, menús y `GameState`; administra el temporizador y las pantallas finales.
 - Los coleccionables comparten la clase base `Collectible`, evitando duplicación.
@@ -173,10 +193,10 @@ Abre `tools/selftest.tscn` en Godot y pulsa **F6**, o ejecuta desde una terminal
 godot --headless --path . res://tools/selftest.tscn
 ```
 
-El autotest comprueba 40 puntos: acciones del Input Map, teclas, cámara en tercera persona, movimiento, monedas, cristales, llave, bloqueo de puerta sin llave, apertura con llave, daño, invulnerabilidad, pausa, victoria, temporizador, derrota y opciones del menú. Resultado esperado:
+El autotest comprueba 50 puntos: acciones del Input Map, teclas, cámara en tercera persona, movimiento, monedas, cristales, llave, bloqueo de puerta sin llave, apertura con llave, daño, invulnerabilidad, pausa, victoria, temporizador, derrota, opciones del menú, aguante/agotamiento/alerta y creación del Guardián en modo Ruinas Vivas. Resultado esperado:
 
 ```text
-SELFTEST: 40 comprobaciones, 0 fallos
+SELFTEST: 50 comprobaciones, 0 fallos
 ```
 
 ### Prueba manual sugerida
@@ -194,6 +214,7 @@ SELFTEST: 40 comprobaciones, 0 fallos
 11. Abre la puerta con E y cruza para ver la pantalla de victoria.
 12. Prueba Esc durante la partida y los botones Continuar, Reiniciar y Menú principal.
 13. Deja que el tiempo llegue a cero o pierde las 3 vidas para ver Game Over y reiniciar.
+14. En Opciones, alterna entre Clásico y Ruinas Vivas: comprueba que el Guardián solo aparece en Ruinas Vivas, que Shift consume aguante y genera ruido, y que un brasero azul te devuelve una vida una sola vez.
 
 ---
 
@@ -223,6 +244,9 @@ SELFTEST: 40 comprobaciones, 0 fallos
 - HUD completo y legible.
 - Pausa real con reinicio y regreso al menú.
 - Pantallas de victoria y derrota con estadísticas y botones funcionales.
+- Modo Ruinas Vivas con Guardián navegando por el laberinto, visión, oído, persecución y ataque.
+- Aguante al correr, ruido, braseros-refugio y feedback visual/sonoro de peligro.
+- Modo Clásico seleccionable para jugar sin Guardián ni aguante.
 - Señales, grupos, capas físicas, escenas modulares y autoloads.
 - Pruebas automáticas y manuales.
 
@@ -233,5 +257,6 @@ SELFTEST: 40 comprobaciones, 0 fallos
 - Las animaciones son procedurales (rotación de brazos/piernas y rebote), no se usan animaciones esqueléticas importadas.
 - Hay un único nivel, tal como se solicitó.
 - La música ambiental no está incluida; sí hay efectos de sonido sintetizados.
-- No hay sistema de guardado de partida; solo se guardan las preferencias de audio, control y gráficos.
-- No hay combate ni armas, por decisión de diseño.
+- No hay sistema de guardado de partida; solo se guardan las preferencias de audio, control, gráficos y modo de juego.
+- No hay combate ni armas: al Guardián solo se le puede evitar, huir o perderlo, no se le puede atacar.
+- La malla de navegación (`navigation/maze_nav.tres`) está horneada para este laberinto fijo; si se rediseña el mapa hay que volver a hornearla.

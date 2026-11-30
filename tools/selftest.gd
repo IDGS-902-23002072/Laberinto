@@ -5,13 +5,16 @@ var _checks := 0
 
 
 func _ready() -> void:
+	GameState.game_mode = GameState.MODE_CLASSIC
 	await _run()
 
 
 func _run() -> void:
+	await _test_survival_state()
 	await _test_gameplay()
 	await _test_menu()
 	await _test_timeout()
+	await _test_guardian_mode()
 	for i in 30:
 		await get_tree().process_frame
 	print("SELFTEST: %d comprobaciones, %d fallos" % [_checks, _failures.size()])
@@ -42,6 +45,19 @@ func _new_game() -> Node:
 	for i in 8:
 		await get_tree().physics_frame
 	return game
+
+
+func _test_survival_state() -> void:
+	_check(GameState.MAX_STAMINA == 100.0, "El aguante máximo no está configurado")
+	GameState.set_stamina(40.0)
+	_check(is_equal_approx(GameState.stamina, 40.0), "El aguante no se actualiza")
+	GameState.set_stamina(0.0, true)
+	_check(GameState.stamina_exhausted, "El agotamiento no se activa")
+	GameState.set_stamina(GameState.MAX_STAMINA, false)
+	_check(not GameState.stamina_exhausted, "El agotamiento no se cura")
+	GameState.set_guardian_alert(true)
+	_check(GameState.guardian_alert, "La alerta del Guardián no se activa")
+	GameState.set_guardian_alert(false)
 
 
 func _test_gameplay() -> void:
@@ -127,6 +143,24 @@ func _test_gameplay() -> void:
 	game.queue_free()
 	await get_tree().process_frame
 	await get_tree().process_frame
+
+
+func _test_guardian_mode() -> void:
+	GameState.game_mode = GameState.MODE_GUARDIAN
+	GameState.reset_run()
+	var game: Node = await _new_game()
+	var guardian: Node = game.get_node("Guardian")
+	var nav: NavigationRegion3D = game.get_node("Navigation")
+	var hud: CanvasLayer = game.get_node("HUD")
+	_check(guardian != null, "El modo Ruinas Vivas no crea al Guardián")
+	_check(guardian.is_in_group("guardian"), "El Guardián no pertenece al grupo guardian")
+	_check(guardian.has_method("on_noise"), "El Guardián no reacciona al ruido")
+	_check(nav.navigation_mesh != null, "La región de navegación no tiene malla")
+	_check(hud.get_node("%SurvivalPanel").visible, "El HUD de supervivencia no se muestra")
+	game.queue_free()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	GameState.game_mode = GameState.MODE_CLASSIC
 
 
 func _test_menu() -> void:

@@ -12,6 +12,11 @@ extends CanvasLayer
 @onready var prompt_label: Label = %PromptLabel
 @onready var damage_overlay: ColorRect = %DamageOverlay
 @onready var lives_display: Control = %LivesDisplay
+@onready var survival_panel: Panel = %SurvivalPanel
+@onready var stamina_bar: ProgressBar = %StaminaBar
+@onready var stamina_label: Label = %StaminaLabel
+@onready var danger_label: Label = %DangerLabel
+@onready var danger_overlay: ColorRect = %DangerOverlay
 
 var _message_tween: Tween
 var _damage_tween: Tween
@@ -24,6 +29,8 @@ func _ready() -> void:
 	GameState.key_changed.connect(_on_key_changed)
 	GameState.collectibles_changed.connect(_on_collectibles_changed)
 	GameState.message_requested.connect(show_message)
+	GameState.stamina_changed.connect(_on_stamina_changed)
+	GameState.guardian_alert_changed.connect(_on_guardian_alert_changed)
 
 	message_label.modulate.a = 0.0
 	prompt_label.visible = false
@@ -34,6 +41,8 @@ func _ready() -> void:
 	_on_time_changed(GameState.time_left)
 	_on_key_changed(GameState.has_key)
 	_on_collectibles_changed(GameState.coins, GameState.crystals)
+	_on_stamina_changed(GameState.stamina)
+	_on_guardian_alert_changed(GameState.guardian_alert)
 
 
 func _on_score_changed(value: int) -> void:
@@ -101,3 +110,27 @@ func flash_damage() -> void:
 		_damage_tween.kill()
 	_damage_tween = create_tween()
 	_damage_tween.tween_property(damage_overlay, "color:a", 0.0, 0.7)
+
+
+func set_survival_ui_visible(value: bool) -> void:
+	survival_panel.visible = value
+	danger_label.visible = false
+	danger_overlay.color.a = 0.0
+
+
+func set_danger(level: float) -> void:
+	danger_overlay.color.a = clampf(level, 0.0, 1.0) * 0.16
+
+
+func _on_stamina_changed(value: float) -> void:
+	stamina_bar.value = value
+	if GameState.stamina_exhausted:
+		stamina_label.text = "AGOTADO · recupera el aliento"
+		stamina_label.add_theme_color_override("font_color", Color(1.0, 0.42, 0.32))
+	else:
+		stamina_label.text = "Listo para correr" if value >= GameState.MAX_STAMINA else "Recuperando..."
+		stamina_label.add_theme_color_override("font_color", Color(0.82, 0.78, 0.68))
+
+
+func _on_guardian_alert_changed(active: bool) -> void:
+	danger_label.visible = active

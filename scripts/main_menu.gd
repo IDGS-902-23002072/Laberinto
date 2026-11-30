@@ -8,6 +8,7 @@ extends Control
 @onready var graphics_option: OptionButton = %GraphicsOption
 @onready var volume_value: Label = %VolumeValue
 @onready var sensitivity_value: Label = %SensitivityValue
+@onready var mode_option: OptionButton = %ModeOption
 
 
 func _ready() -> void:
@@ -30,9 +31,15 @@ func _ready() -> void:
 	graphics_option.add_item("Alto")
 	graphics_option.select(GameState.graphics_quality)
 
+	mode_option.clear()
+	mode_option.add_item("Clásico (sin Guardián)")
+	mode_option.add_item("Ruinas Vivas (supervivencia)")
+	mode_option.select(0 if GameState.game_mode == GameState.MODE_CLASSIC else 1)
+
 	volume_slider.value_changed.connect(_on_volume_changed)
 	sensitivity_slider.value_changed.connect(_on_sensitivity_changed)
 	graphics_option.item_selected.connect(_on_graphics_selected)
+	mode_option.item_selected.connect(_on_mode_selected)
 
 	_update_option_labels()
 	%PlayButton.grab_focus()
@@ -97,6 +104,11 @@ func _on_sensitivity_changed(value: float) -> void:
 
 func _on_graphics_selected(index: int) -> void:
 	GameState.graphics_quality = clampi(index, 0, 2)
+
+
+func _on_mode_selected(index: int) -> void:
+	GameState.game_mode = GameState.MODE_CLASSIC if index == 0 else GameState.MODE_GUARDIAN
+	GameState.save_settings()
 
 
 func _update_option_labels() -> void:
