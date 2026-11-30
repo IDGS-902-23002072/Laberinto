@@ -1,0 +1,467 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/main_menu.gd" id="1_menu"]
+[ext_resource type="Script" path="res://scripts/menu_art.gd" id="2_art"]
+
+[sub_resource type="Gradient" id="Gradient_bg"]
+offsets = PackedFloat32Array(0, 0.45, 1)
+colors = PackedColorArray(0.02, 0.03, 0.045, 1, 0.035, 0.065, 0.075, 1, 0.008, 0.012, 0.016, 1)
+
+[sub_resource type="GradientTexture2D" id="Tex_bg"]
+gradient = SubResource("Gradient_bg")
+width = 8
+height = 256
+fill_from = Vector2(0.5, 0)
+fill_to = Vector2(0.5, 1)
+
+[sub_resource type="Gradient" id="Gradient_glow"]
+offsets = PackedFloat32Array(0, 0.45, 1)
+colors = PackedColorArray(0.9, 0.6, 0.24, 0.3, 0.5, 0.32, 0.14, 0.12, 0.2, 0.12, 0.05, 0)
+
+[sub_resource type="GradientTexture2D" id="Tex_glow"]
+gradient = SubResource("Gradient_glow")
+width = 256
+height = 256
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="StyleBoxFlat" id="SB_button_normal"]
+content_margin_left = 18.0
+content_margin_top = 10.0
+content_margin_right = 18.0
+content_margin_bottom = 10.0
+bg_color = Color(0.06, 0.08, 0.085, 0.9)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.55, 0.43, 0.22, 0.85)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+shadow_color = Color(0, 0, 0, 0.35)
+shadow_size = 4
+shadow_offset = Vector2(0, 2)
+
+[sub_resource type="StyleBoxFlat" id="SB_button_hover"]
+content_margin_left = 18.0
+content_margin_top = 10.0
+content_margin_right = 18.0
+content_margin_bottom = 10.0
+bg_color = Color(0.13, 0.15, 0.12, 0.95)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.95, 0.78, 0.38, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+shadow_color = Color(0.8, 0.55, 0.2, 0.2)
+shadow_size = 8
+
+[sub_resource type="StyleBoxFlat" id="SB_button_pressed"]
+content_margin_left = 18.0
+content_margin_top = 10.0
+content_margin_right = 18.0
+content_margin_bottom = 10.0
+bg_color = Color(0.2, 0.17, 0.1, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 0.85, 0.45, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="SB_panel"]
+content_margin_left = 24.0
+content_margin_top = 20.0
+content_margin_right = 24.0
+content_margin_bottom = 20.0
+bg_color = Color(0.03, 0.045, 0.055, 0.985)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.72, 0.57, 0.3, 0.75)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+shadow_color = Color(0, 0, 0, 0.6)
+shadow_size = 18
+shadow_offset = Vector2(0, 8)
+
+[sub_resource type="Theme" id="Theme_menu"]
+default_font_size = 18
+Button/colors/font_color = Color(0.9, 0.84, 0.7, 1)
+Button/colors/font_hover_color = Color(1, 0.93, 0.68, 1)
+Button/colors/font_pressed_color = Color(1, 0.88, 0.52, 1)
+Button/font_sizes/font_size = 24
+Button/styles/normal = SubResource("SB_button_normal")
+Button/styles/hover = SubResource("SB_button_hover")
+Button/styles/pressed = SubResource("SB_button_pressed")
+Button/styles/focus = SubResource("SB_button_hover")
+Label/colors/font_color = Color(0.9, 0.87, 0.78, 1)
+Panel/styles/panel = SubResource("SB_panel")
+
+[node name="MainMenu" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = SubResource("Theme_menu")
+script = ExtResource("1_menu")
+
+[node name="Background" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = SubResource("Tex_bg")
+expand_mode = 1
+stretch_mode = 0
+
+[node name="Glow" type="TextureRect" parent="."]
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -540.0
+offset_top = -440.0
+offset_right = 540.0
+offset_bottom = 640.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+modulate = Color(1, 0.85, 0.6, 0.55)
+texture = SubResource("Tex_glow")
+expand_mode = 1
+stretch_mode = 0
+
+[node name="MenuArt" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("2_art")
+
+[node name="Title" type="Label" parent="."]
+layout_mode = 1
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -560.0
+offset_top = 58.0
+offset_right = 560.0
+offset_bottom = 142.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.93, 0.76, 0.4, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.9)
+theme_override_constants/shadow_offset_x = 3
+theme_override_constants/shadow_offset_y = 4
+theme_override_font_sizes/font_size = 64
+text = "EL LABERINTO PERDIDO"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Subtitle" type="Label" parent="."]
+layout_mode = 1
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -520.0
+offset_top = 146.0
+offset_right = 520.0
+offset_bottom = 182.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.78, 0.74, 0.64, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.9)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 2
+theme_override_font_sizes/font_size = 20
+text = "Una aventura en las ruinas del tiempo"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Divider" type="ColorRect" parent="."]
+layout_mode = 1
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -250.0
+offset_top = 198.0
+offset_right = 250.0
+offset_bottom = 200.0
+grow_horizontal = 2
+mouse_filter = 2
+color = Color(0.8, 0.63, 0.32, 0.55)
+
+[node name="MenuButtons" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -195.0
+offset_top = 238.0
+offset_right = 195.0
+offset_bottom = 540.0
+grow_horizontal = 2
+theme_override_constants/separation = 16
+
+[node name="PlayButton" type="Button" parent="MenuButtons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 62)
+layout_mode = 2
+text = "Jugar"
+
+[node name="InstructionsButton" type="Button" parent="MenuButtons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 62)
+layout_mode = 2
+text = "Instrucciones"
+
+[node name="OptionsButton" type="Button" parent="MenuButtons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 62)
+layout_mode = 2
+text = "Opciones"
+
+[node name="QuitButton" type="Button" parent="MenuButtons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 62)
+layout_mode = 2
+text = "Salir"
+
+[node name="Footer" type="Label" parent="."]
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -400.0
+offset_top = -64.0
+offset_right = 400.0
+offset_bottom = -36.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.55, 0.52, 0.46, 1)
+theme_override_font_sizes/font_size = 14
+text = "Proyecto estudiantil · Godot 4 · Aventura 3D en tercera persona"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Version" type="Label" parent="."]
+layout_mode = 1
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -120.0
+offset_top = -36.0
+offset_right = -20.0
+offset_bottom = -12.0
+grow_horizontal = 0
+grow_vertical = 0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.45, 0.43, 0.38, 1)
+theme_override_font_sizes/font_size = 12
+text = "v1.0"
+horizontal_alignment = 2
+
+[node name="InstructionsPanel" type="Panel" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -420.0
+offset_top = -300.0
+offset_right = 420.0
+offset_bottom = 300.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBox" type="VBoxContainer" parent="InstructionsPanel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 30.0
+offset_top = 22.0
+offset_right = -30.0
+offset_bottom = -22.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 12
+
+[node name="Title" type="Label" parent="InstructionsPanel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.93, 0.76, 0.4, 1)
+theme_override_font_sizes/font_size = 30
+text = "INSTRUCCIONES"
+horizontal_alignment = 1
+
+[node name="ObjectiveText" type="Label" parent="InstructionsPanel/VBox"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 96)
+theme_override_colors/font_color = Color(0.9, 0.87, 0.78, 1)
+theme_override_font_sizes/font_size = 17
+text = "Alex ha quedado atrapado en un antiguo laberinto. Explora sus pasillos, recoge monedas y cristales, encuentra la llave y cruza la puerta de salida antes de que se agote el tiempo. Evita las trampas de pinchos: cada golpe te quita una vida."
+autowrap_mode = 3
+
+[node name="ControlsText" type="Label" parent="InstructionsPanel/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_colors/font_color = Color(0.82, 0.8, 0.72, 1)
+theme_override_font_sizes/font_size = 16
+text = "CONTROLES
+W A S D  ·  Moverse
+SHIFT  ·  Correr
+ESPACIO  ·  Saltar
+MOUSE  ·  Girar la cámara
+RUEDA DEL MOUSE  ·  Acercar / alejar
+E  ·  Interactuar con la puerta
+ESC  ·  Pausa
+
+PUNTUACIÓN
+Moneda +10   ·   Cristal +50   ·   Llave +100   ·   Salir +250
+Bonus extra por el tiempo restante al escapar."
+autowrap_mode = 3
+
+[node name="InstructionsBack" type="Button" parent="InstructionsPanel/VBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 52)
+layout_mode = 2
+text = "Volver"
+
+[node name="OptionsPanel" type="Panel" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -300.0
+offset_top = -260.0
+offset_right = 300.0
+offset_bottom = 260.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBox" type="VBoxContainer" parent="OptionsPanel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 34.0
+offset_top = 24.0
+offset_right = -34.0
+offset_bottom = -24.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 10
+
+[node name="Title" type="Label" parent="OptionsPanel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.93, 0.76, 0.4, 1)
+theme_override_font_sizes/font_size = 30
+text = "OPCIONES"
+horizontal_alignment = 1
+
+[node name="VolumeTitle" type="Label" parent="OptionsPanel/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 17
+text = "Volumen general"
+
+[node name="VolumeRow" type="HBoxContainer" parent="OptionsPanel/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="VolumeSlider" type="HSlider" parent="OptionsPanel/VBox/VolumeRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 28)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+max_value = 100.0
+step = 1.0
+value = 80.0
+
+[node name="VolumeValue" type="Label" parent="OptionsPanel/VBox/VolumeRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(64, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.85, 0.8, 0.66, 1)
+theme_override_font_sizes/font_size = 16
+text = "80%"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="SensitivityTitle" type="Label" parent="OptionsPanel/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 17
+text = "Sensibilidad de cámara"
+
+[node name="SensitivityRow" type="HBoxContainer" parent="OptionsPanel/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="SensitivitySlider" type="HSlider" parent="OptionsPanel/VBox/SensitivityRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 28)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+min_value = 5.0
+max_value = 100.0
+step = 1.0
+value = 35.0
+
+[node name="SensitivityValue" type="Label" parent="OptionsPanel/VBox/SensitivityRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(64, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.85, 0.8, 0.66, 1)
+theme_override_font_sizes/font_size = 16
+text = "35%"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="GraphicsTitle" type="Label" parent="OptionsPanel/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 17
+text = "Calidad gráfica"
+
+[node name="GraphicsOption" type="OptionButton" parent="OptionsPanel/VBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 42)
+layout_mode = 2
+text = "Alto"
+
+[node name="Spacer" type="Control" parent="OptionsPanel/VBox"]
+custom_minimum_size = Vector2(0, 12)
+layout_mode = 2
+
+[node name="OptionsBack" type="Button" parent="OptionsPanel/VBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 52)
+layout_mode = 2
+text = "Volver"

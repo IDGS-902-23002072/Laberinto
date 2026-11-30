@@ -1,0 +1,183 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/game.gd" id="1_game"]
+[ext_resource type="PackedScene" path="res://scenes/maze.tscn" id="2_maze"]
+[ext_resource type="PackedScene" path="res://scenes/player.tscn" id="3_player"]
+[ext_resource type="Script" path="res://scripts/camera_rig.gd" id="4_camera"]
+[ext_resource type="PackedScene" path="res://scenes/coin.tscn" id="5_coin"]
+[ext_resource type="PackedScene" path="res://scenes/crystal.tscn" id="6_crystal"]
+[ext_resource type="PackedScene" path="res://scenes/key.tscn" id="7_key"]
+[ext_resource type="PackedScene" path="res://scenes/hazard.tscn" id="8_hazard"]
+[ext_resource type="PackedScene" path="res://scenes/exit_door.tscn" id="9_door"]
+[ext_resource type="PackedScene" path="res://scenes/hud.tscn" id="10_hud"]
+[ext_resource type="PackedScene" path="res://scenes/pause_menu.tscn" id="11_pause"]
+[ext_resource type="PackedScene" path="res://scenes/game_over.tscn" id="12_gameover"]
+[ext_resource type="PackedScene" path="res://scenes/victory.tscn" id="13_victory"]
+
+[sub_resource type="ProceduralSkyMaterial" id="SkyMat"]
+sky_top_color = Color(0.035, 0.055, 0.09, 1)
+sky_horizon_color = Color(0.16, 0.145, 0.13, 1)
+ground_bottom_color = Color(0.015, 0.015, 0.02, 1)
+ground_horizon_color = Color(0.09, 0.075, 0.06, 1)
+sun_angle_max = 20.0
+sun_curve = 0.12
+
+[sub_resource type="Sky" id="Sky"]
+sky_material = SubResource("SkyMat")
+
+[sub_resource type="SphereShape3D" id="Shape_camera"]
+radius = 0.55
+
+[sub_resource type="Environment" id="Env"]
+background_mode = 2
+sky = SubResource("Sky")
+ambient_light_source = 3
+ambient_light_energy = 0.85
+tonemap_mode = 3
+glow_enabled = true
+glow_intensity = 0.75
+glow_bloom = 0.15
+glow_blend_mode = 1
+fog_enabled = true
+fog_light_color = Color(0.2, 0.22, 0.19, 1)
+fog_light_energy = 0.5
+fog_density = 0.012
+fog_sky_affect = 0.4
+ssao_enabled = true
+ssao_radius = 1.8
+ssao_intensity = 1.6
+adjustment_enabled = true
+adjustment_brightness = 1.0
+adjustment_contrast = 1.06
+adjustment_saturation = 1.05
+
+[node name="Game" type="Node3D"]
+script = ExtResource("1_game")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Env")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation = Vector3(-0.9, -0.65, 0)
+light_color = Color(1, 0.86, 0.68, 1)
+light_energy = 1.15
+shadow_enabled = true
+directional_shadow_max_distance = 90.0
+
+[node name="Maze" parent="." instance=ExtResource("2_maze")]
+
+[node name="Player" parent="." instance=ExtResource("3_player")]
+position = Vector3(-28.000, 0.05, -28.000)
+
+[node name="CameraRig" type="Node3D" parent="."]
+position = Vector3(-28.0, 1.4, -28.0)
+script = ExtResource("4_camera")
+distance = 5.5
+height = 1.35
+start_yaw_deg = 180.0
+start_pitch_deg = -18.0
+
+[node name="SpringArm3D" type="SpringArm3D" parent="CameraRig"]
+spring_length = 5.5
+collision_mask = 1
+margin = 0.2
+shape = SubResource("Shape_camera")
+
+[node name="Camera3D" type="Camera3D" parent="CameraRig/SpringArm3D"]
+current = true
+fov = 70.0
+near = 0.08
+far = 250.0
+
+[node name="Collectibles" type="Node3D" parent="."]
+
+[node name="Coin_0" parent="Collectibles" instance=ExtResource("5_coin")]
+position = Vector3(-4.000, 1.05, 24.000)
+
+[node name="Coin_1" parent="Collectibles" instance=ExtResource("5_coin")]
+position = Vector3(-8.000, 1.05, -16.000)
+
+[node name="Coin_2" parent="Collectibles" instance=ExtResource("5_coin")]
+position = Vector3(-12.000, 1.05, -24.000)
+
+[node name="Coin_3" parent="Collectibles" instance=ExtResource("5_coin")]
+position = Vector3(0.000, 1.05, -4.000)
+
+[node name="Coin_4" parent="Collectibles" instance=ExtResource("5_coin")]
+position = Vector3(-12.000, 1.05, -8.000)
+
+[node name="Coin_5" parent="Collectibles" instance=ExtResource("5_coin")]
+position = Vector3(-28.000, 1.05, 8.000)
+
+[node name="Coin_6" parent="Collectibles" instance=ExtResource("5_coin")]
+position = Vector3(-4.000, 1.05, -12.000)
+
+[node name="Coin_7" parent="Collectibles" instance=ExtResource("5_coin")]
+position = Vector3(20.000, 1.05, 16.000)
+
+[node name="Coin_8" parent="Collectibles" instance=ExtResource("5_coin")]
+position = Vector3(0.000, 1.05, -28.000)
+
+[node name="Coin_9" parent="Collectibles" instance=ExtResource("5_coin")]
+position = Vector3(28.000, 1.05, 0.000)
+
+[node name="Coin_10" parent="Collectibles" instance=ExtResource("5_coin")]
+position = Vector3(-8.000, 1.05, 4.000)
+
+[node name="Coin_11" parent="Collectibles" instance=ExtResource("5_coin")]
+position = Vector3(0.000, 1.05, 28.000)
+
+[node name="Coin_12" parent="Collectibles" instance=ExtResource("5_coin")]
+position = Vector3(8.000, 1.05, -28.000)
+
+[node name="Coin_13" parent="Collectibles" instance=ExtResource("5_coin")]
+position = Vector3(-12.000, 1.05, -16.000)
+
+[node name="Crystal_0" parent="Collectibles" instance=ExtResource("6_crystal")]
+position = Vector3(16.000, 1.2, 20.000)
+
+[node name="Crystal_1" parent="Collectibles" instance=ExtResource("6_crystal")]
+position = Vector3(12.000, 1.2, 12.000)
+
+[node name="Crystal_2" parent="Collectibles" instance=ExtResource("6_crystal")]
+position = Vector3(24.000, 1.2, -8.000)
+
+[node name="Crystal_3" parent="Collectibles" instance=ExtResource("6_crystal")]
+position = Vector3(-16.000, 1.2, 20.000)
+
+[node name="Key" parent="Collectibles" instance=ExtResource("7_key")]
+position = Vector3(4.000, 1.25, 28.000)
+
+[node name="Hazards" type="Node3D" parent="."]
+
+[node name="Hazard_0" parent="Hazards" instance=ExtResource("8_hazard")]
+position = Vector3(4.000, 0, 4.000)
+
+[node name="Hazard_1" parent="Hazards" instance=ExtResource("8_hazard")]
+position = Vector3(16.000, 0, -24.000)
+
+[node name="Hazard_2" parent="Hazards" instance=ExtResource("8_hazard")]
+position = Vector3(-16.000, 0, 8.000)
+
+[node name="Hazard_3" parent="Hazards" instance=ExtResource("8_hazard")]
+position = Vector3(16.000, 0, 24.000)
+
+[node name="Hazard_4" parent="Hazards" instance=ExtResource("8_hazard")]
+position = Vector3(-24.000, 0, 16.000)
+
+[node name="Hazard_5" parent="Hazards" instance=ExtResource("8_hazard")]
+position = Vector3(28.000, 0, -20.000)
+
+[node name="Hazard_6" parent="Hazards" instance=ExtResource("8_hazard")]
+position = Vector3(-4.000, 0, 20.000)
+
+[node name="ExitDoor" parent="." instance=ExtResource("9_door")]
+position = Vector3(28.0, 0, 30.0)
+
+[node name="HUD" parent="." instance=ExtResource("10_hud")]
+
+[node name="PauseMenu" parent="." instance=ExtResource("11_pause")]
+
+[node name="GameOver" parent="." instance=ExtResource("12_gameover")]
+
+[node name="Victory" parent="." instance=ExtResource("13_victory")]

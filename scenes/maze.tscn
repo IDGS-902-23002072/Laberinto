@@ -1,0 +1,2558 @@
+[gd_scene format=3]
+
+[ext_resource type="Shader" path="res://shaders/stone_wall.gdshader" id="1_wall_shader"]
+[ext_resource type="Shader" path="res://shaders/stone_floor.gdshader" id="2_floor_shader"]
+[ext_resource type="Script" path="res://scripts/torch.gd" id="3_torch"]
+
+[sub_resource type="ShaderMaterial" id="Mat_wall"]
+shader = ExtResource("1_wall_shader")
+shader_parameter/base_color = Color(0.36, 0.32, 0.27, 1)
+shader_parameter/dark_color = Color(0.18, 0.16, 0.14, 1)
+shader_parameter/moss_color = Color(0.16, 0.26, 0.15, 1)
+shader_parameter/brick_scale = 0.55
+
+[sub_resource type="ShaderMaterial" id="Mat_floor"]
+shader = ExtResource("2_floor_shader")
+shader_parameter/base_color = Color(0.3, 0.27, 0.23, 1)
+shader_parameter/joint_color = Color(0.12, 0.11, 0.1, 1)
+shader_parameter/tile_scale = 0.5
+
+[sub_resource type="StandardMaterial3D" id="Mat_rock"]
+albedo_color = Color(0.26, 0.25, 0.23, 1)
+roughness = 0.95
+
+[sub_resource type="StandardMaterial3D" id="Mat_veg"]
+albedo_color = Color(0.12, 0.22, 0.12, 1)
+roughness = 0.95
+
+[sub_resource type="StandardMaterial3D" id="Mat_column"]
+albedo_color = Color(0.4, 0.37, 0.32, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="Mat_obelisk"]
+albedo_color = Color(0.19, 0.21, 0.23, 1)
+roughness = 0.85
+
+[sub_resource type="StandardMaterial3D" id="Mat_rune_cyan"]
+albedo_color = Color(0.15, 0.5, 0.55, 1)
+emission_enabled = true
+emission = Color(0.2, 0.9, 1, 1)
+emission_energy_multiplier = 2.2
+
+[sub_resource type="StandardMaterial3D" id="Mat_rune_gold"]
+albedo_color = Color(0.5, 0.4, 0.18, 1)
+emission_enabled = true
+emission = Color(1, 0.76, 0.3, 1)
+emission_energy_multiplier = 1.8
+
+[sub_resource type="StandardMaterial3D" id="Mat_rune_green"]
+albedo_color = Color(0.2, 0.5, 0.28, 1)
+emission_enabled = true
+emission = Color(0.35, 1, 0.55, 1)
+emission_energy_multiplier = 2.2
+
+[sub_resource type="StandardMaterial3D" id="Mat_torch_handle"]
+albedo_color = Color(0.16, 0.13, 0.1, 1)
+metallic = 0.5
+roughness = 0.6
+
+[sub_resource type="StandardMaterial3D" id="Mat_flame"]
+albedo_color = Color(1, 0.55, 0.12, 1)
+emission_enabled = true
+emission = Color(1, 0.45, 0.08, 1)
+emission_energy_multiplier = 3.0
+
+[sub_resource type="BoxMesh" id="Mesh_unit"]
+material = SubResource("Mat_wall")
+size = Vector3(1, 1, 1)
+
+[sub_resource type="BoxMesh" id="Mesh_floor"]
+material = SubResource("Mat_floor")
+size = Vector3(76, 0.5, 76)
+
+[sub_resource type="BoxShape3D" id="Shape_floor"]
+size = Vector3(76, 0.5, 76)
+
+[sub_resource type="SphereMesh" id="Mesh_rock"]
+material = SubResource("Mat_rock")
+radius = 1.0
+height = 2.0
+radial_segments = 8
+rings = 5
+
+[sub_resource type="CylinderMesh" id="Mesh_veg"]
+material = SubResource("Mat_veg")
+top_radius = 0.0
+bottom_radius = 0.32
+height = 0.9
+radial_segments = 7
+rings = 2
+
+[sub_resource type="CylinderMesh" id="Mesh_column"]
+material = SubResource("Mat_column")
+top_radius = 0.44
+bottom_radius = 0.5
+height = 4.4
+radial_segments = 16
+rings = 3
+
+[sub_resource type="BoxMesh" id="Mesh_column_base"]
+material = SubResource("Mat_column")
+size = Vector3(1.25, 0.35, 1.25)
+
+[sub_resource type="BoxMesh" id="Mesh_column_cap"]
+material = SubResource("Mat_column")
+size = Vector3(1.15, 0.3, 1.15)
+
+[sub_resource type="BoxMesh" id="Mesh_obelisk"]
+material = SubResource("Mat_obelisk")
+size = Vector3(0.9, 3.4, 0.9)
+
+[sub_resource type="BoxMesh" id="Mesh_obelisk_rune"]
+material = SubResource("Mat_rune_cyan")
+size = Vector3(0.22, 2.2, 0.95)
+
+[sub_resource type="CylinderMesh" id="Mesh_rune_disc"]
+material = SubResource("Mat_rune_cyan")
+top_radius = 1.15
+bottom_radius = 1.15
+height = 0.03
+radial_segments = 32
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_rune_disc_gold"]
+material = SubResource("Mat_rune_gold")
+top_radius = 1.15
+bottom_radius = 1.15
+height = 0.03
+radial_segments = 32
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_rune_disc_green"]
+material = SubResource("Mat_rune_green")
+top_radius = 1.15
+bottom_radius = 1.15
+height = 0.03
+radial_segments = 32
+rings = 1
+
+[sub_resource type="TorusMesh" id="Mesh_rune_ring"]
+material = SubResource("Mat_rune_gold")
+inner_radius = 0.95
+outer_radius = 1.08
+rings = 32
+ring_segments = 6
+
+[sub_resource type="CylinderMesh" id="Mesh_torch"]
+material = SubResource("Mat_torch_handle")
+top_radius = 0.05
+bottom_radius = 0.07
+height = 0.7
+radial_segments = 8
+rings = 1
+
+[sub_resource type="SphereMesh" id="Mesh_flame"]
+material = SubResource("Mat_flame")
+radius = 0.14
+height = 0.32
+radial_segments = 8
+rings = 5
+
+[sub_resource type="CylinderMesh" id="Mesh_brazier_base"]
+material = SubResource("Mat_column")
+top_radius = 0.28
+bottom_radius = 0.38
+height = 0.2
+radial_segments = 12
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_brazier_bowl"]
+material = SubResource("Mat_torch_handle")
+top_radius = 0.38
+bottom_radius = 0.2
+height = 0.24
+radial_segments = 12
+rings = 1
+
+[sub_resource type="BoxShape3D" id="Shape_wall_0"]
+size = Vector3(56.0, 4.4, 0.5)
+
+[sub_resource type="BoxShape3D" id="Shape_wall_1"]
+size = Vector3(4.0, 4.4, 0.5)
+
+[sub_resource type="BoxShape3D" id="Shape_wall_2"]
+size = Vector3(4.0, 4.4, 0.5)
+
+[sub_resource type="BoxShape3D" id="Shape_wall_3"]
+size = Vector3(12.0, 4.4, 0.5)
+
+[sub_resource type="BoxShape3D" id="Shape_wall_4"]
+size = Vector3(16.0, 4.4, 0.5)
+
+[sub_resource type="BoxShape3D" id="Shape_wall_5"]
+size = Vector3(8.0, 4.4, 0.5)
+
+[sub_resource type="BoxShape3D" id="Shape_wall_6"]
+size = Vector3(4.0, 4.4, 0.5)
+
+[sub_resource type="BoxShape3D" id="Shape_wall_7"]
+size = Vector3(4.0, 4.4, 0.5)
+
+[sub_resource type="BoxShape3D" id="Shape_wall_8"]
+size = Vector3(16.0, 4.4, 0.5)
+
+[sub_resource type="BoxShape3D" id="Shape_wall_9"]
+size = Vector3(8.0, 4.4, 0.5)
+
+[sub_resource type="BoxShape3D" id="Shape_wall_10"]
+size = Vector3(4.0, 4.4, 0.5)
+
+[sub_resource type="BoxShape3D" id="Shape_wall_11"]
+size = Vector3(4.0, 4.4, 0.5)
+
+[sub_resource type="BoxShape3D" id="Shape_wall_12"]
+size = Vector3(12.0, 4.4, 0.5)
+
+[sub_resource type="BoxShape3D" id="Shape_wall_13"]
+size = Vector3(4.0, 4.4, 0.5)
+
+[sub_resource type="BoxShape3D" id="Shape_wall_14"]
+size = Vector3(8.0, 4.4, 0.5)
+
+[sub_resource type="BoxShape3D" id="Shape_wall_15"]
+size = Vector3(4.0, 4.4, 0.5)
+
+[sub_resource type="BoxShape3D" id="Shape_wall_16"]
+size = Vector3(8.0, 4.4, 0.5)
+
+[sub_resource type="BoxShape3D" id="Shape_wall_17"]
+size = Vector3(4.0, 4.4, 0.5)
+
+[sub_resource type="BoxShape3D" id="Shape_wall_18"]
+size = Vector3(8.0, 4.4, 0.5)
+
+[sub_resource type="BoxShape3D" id="Shape_wall_19"]
+size = Vector3(4.0, 4.4, 0.5)
+
+[sub_resource type="BoxShape3D" id="Shape_wall_20"]
+size = Vector3(4.0, 4.4, 0.5)
+
+[sub_resource type="BoxShape3D" id="Shape_wall_21"]
+size = Vector3(4.0, 4.4, 0.5)
+
+[sub_resource type="BoxShape3D" id="Shape_wall_22"]
+size = Vector3(12.0, 4.4, 0.5)
+
+[sub_resource type="BoxShape3D" id="Shape_wall_23"]
+size = Vector3(4.0, 4.4, 0.5)
+
+[sub_resource type="BoxShape3D" id="Shape_wall_24"]
+size = Vector3(20.0, 4.4, 0.5)
+
+[sub_resource type="BoxShape3D" id="Shape_wall_25"]
+size = Vector3(12.0, 4.4, 0.5)
+
+[sub_resource type="BoxShape3D" id="Shape_wall_26"]
+size = Vector3(4.0, 4.4, 0.5)
+
+[sub_resource type="BoxShape3D" id="Shape_wall_27"]
+size = Vector3(16.0, 4.4, 0.5)
+
+[sub_resource type="BoxShape3D" id="Shape_wall_28"]
+size = Vector3(4.0, 4.4, 0.5)
+
+[sub_resource type="BoxShape3D" id="Shape_wall_29"]
+size = Vector3(12.0, 4.4, 0.5)
+
+[sub_resource type="BoxShape3D" id="Shape_wall_30"]
+size = Vector3(24.0, 4.4, 0.5)
+
+[sub_resource type="BoxShape3D" id="Shape_wall_31"]
+size = Vector3(4.0, 4.4, 0.5)
+
+[sub_resource type="BoxShape3D" id="Shape_wall_32"]
+size = Vector3(8.0, 4.4, 0.5)
+
+[sub_resource type="BoxShape3D" id="Shape_wall_33"]
+size = Vector3(4.0, 4.4, 0.5)
+
+[sub_resource type="BoxShape3D" id="Shape_wall_34"]
+size = Vector3(4.0, 4.4, 0.5)
+
+[sub_resource type="BoxShape3D" id="Shape_wall_35"]
+size = Vector3(8.0, 4.4, 0.5)
+
+[sub_resource type="BoxShape3D" id="Shape_wall_36"]
+size = Vector3(8.0, 4.4, 0.5)
+
+[sub_resource type="BoxShape3D" id="Shape_wall_37"]
+size = Vector3(4.0, 4.4, 0.5)
+
+[sub_resource type="BoxShape3D" id="Shape_wall_38"]
+size = Vector3(12.0, 4.4, 0.5)
+
+[sub_resource type="BoxShape3D" id="Shape_wall_39"]
+size = Vector3(12.0, 4.4, 0.5)
+
+[sub_resource type="BoxShape3D" id="Shape_wall_40"]
+size = Vector3(4.0, 4.4, 0.5)
+
+[sub_resource type="BoxShape3D" id="Shape_wall_41"]
+size = Vector3(8.0, 4.4, 0.5)
+
+[sub_resource type="BoxShape3D" id="Shape_wall_42"]
+size = Vector3(8.0, 4.4, 0.5)
+
+[sub_resource type="BoxShape3D" id="Shape_wall_43"]
+size = Vector3(8.0, 4.4, 0.5)
+
+[sub_resource type="BoxShape3D" id="Shape_wall_44"]
+size = Vector3(4.0, 4.4, 0.5)
+
+[sub_resource type="BoxShape3D" id="Shape_wall_45"]
+size = Vector3(4.0, 4.4, 0.5)
+
+[sub_resource type="BoxShape3D" id="Shape_wall_46"]
+size = Vector3(8.0, 4.4, 0.5)
+
+[sub_resource type="BoxShape3D" id="Shape_wall_47"]
+size = Vector3(4.0, 4.4, 0.5)
+
+[sub_resource type="BoxShape3D" id="Shape_wall_48"]
+size = Vector3(12.0, 4.4, 0.5)
+
+[sub_resource type="BoxShape3D" id="Shape_wall_49"]
+size = Vector3(12.0, 4.4, 0.5)
+
+[sub_resource type="BoxShape3D" id="Shape_wall_50"]
+size = Vector3(56.0, 4.4, 0.5)
+
+[sub_resource type="BoxShape3D" id="Shape_wall_51"]
+size = Vector3(0.5, 4.4, 60.0)
+
+[sub_resource type="BoxShape3D" id="Shape_wall_52"]
+size = Vector3(0.5, 4.4, 4.0)
+
+[sub_resource type="BoxShape3D" id="Shape_wall_53"]
+size = Vector3(0.5, 4.4, 4.0)
+
+[sub_resource type="BoxShape3D" id="Shape_wall_54"]
+size = Vector3(0.5, 4.4, 8.0)
+
+[sub_resource type="BoxShape3D" id="Shape_wall_55"]
+size = Vector3(0.5, 4.4, 4.0)
+
+[sub_resource type="BoxShape3D" id="Shape_wall_56"]
+size = Vector3(0.5, 4.4, 20.0)
+
+[sub_resource type="BoxShape3D" id="Shape_wall_57"]
+size = Vector3(0.5, 4.4, 4.0)
+
+[sub_resource type="BoxShape3D" id="Shape_wall_58"]
+size = Vector3(0.5, 4.4, 4.0)
+
+[sub_resource type="BoxShape3D" id="Shape_wall_59"]
+size = Vector3(0.5, 4.4, 8.0)
+
+[sub_resource type="BoxShape3D" id="Shape_wall_60"]
+size = Vector3(0.5, 4.4, 4.0)
+
+[sub_resource type="BoxShape3D" id="Shape_wall_61"]
+size = Vector3(0.5, 4.4, 8.0)
+
+[sub_resource type="BoxShape3D" id="Shape_wall_62"]
+size = Vector3(0.5, 4.4, 8.0)
+
+[sub_resource type="BoxShape3D" id="Shape_wall_63"]
+size = Vector3(0.5, 4.4, 4.0)
+
+[sub_resource type="BoxShape3D" id="Shape_wall_64"]
+size = Vector3(0.5, 4.4, 4.0)
+
+[sub_resource type="BoxShape3D" id="Shape_wall_65"]
+size = Vector3(0.5, 4.4, 16.0)
+
+[sub_resource type="BoxShape3D" id="Shape_wall_66"]
+size = Vector3(0.5, 4.4, 4.0)
+
+[sub_resource type="BoxShape3D" id="Shape_wall_67"]
+size = Vector3(0.5, 4.4, 4.0)
+
+[sub_resource type="BoxShape3D" id="Shape_wall_68"]
+size = Vector3(0.5, 4.4, 4.0)
+
+[sub_resource type="BoxShape3D" id="Shape_wall_69"]
+size = Vector3(0.5, 4.4, 12.0)
+
+[sub_resource type="BoxShape3D" id="Shape_wall_70"]
+size = Vector3(0.5, 4.4, 4.0)
+
+[sub_resource type="BoxShape3D" id="Shape_wall_71"]
+size = Vector3(0.5, 4.4, 12.0)
+
+[sub_resource type="BoxShape3D" id="Shape_wall_72"]
+size = Vector3(0.5, 4.4, 4.0)
+
+[sub_resource type="BoxShape3D" id="Shape_wall_73"]
+size = Vector3(0.5, 4.4, 8.0)
+
+[sub_resource type="BoxShape3D" id="Shape_wall_74"]
+size = Vector3(0.5, 4.4, 4.0)
+
+[sub_resource type="BoxShape3D" id="Shape_wall_75"]
+size = Vector3(0.5, 4.4, 4.0)
+
+[sub_resource type="BoxShape3D" id="Shape_wall_76"]
+size = Vector3(0.5, 4.4, 12.0)
+
+[sub_resource type="BoxShape3D" id="Shape_wall_77"]
+size = Vector3(0.5, 4.4, 8.0)
+
+[sub_resource type="BoxShape3D" id="Shape_wall_78"]
+size = Vector3(0.5, 4.4, 8.0)
+
+[sub_resource type="BoxShape3D" id="Shape_wall_79"]
+size = Vector3(0.5, 4.4, 4.0)
+
+[sub_resource type="BoxShape3D" id="Shape_wall_80"]
+size = Vector3(0.5, 4.4, 8.0)
+
+[sub_resource type="BoxShape3D" id="Shape_wall_81"]
+size = Vector3(0.5, 4.4, 8.0)
+
+[sub_resource type="BoxShape3D" id="Shape_wall_82"]
+size = Vector3(0.5, 4.4, 8.0)
+
+[sub_resource type="BoxShape3D" id="Shape_wall_83"]
+size = Vector3(0.5, 4.4, 8.0)
+
+[sub_resource type="BoxShape3D" id="Shape_wall_84"]
+size = Vector3(0.5, 4.4, 16.0)
+
+[sub_resource type="BoxShape3D" id="Shape_wall_85"]
+size = Vector3(0.5, 4.4, 8.0)
+
+[sub_resource type="BoxShape3D" id="Shape_wall_86"]
+size = Vector3(0.5, 4.4, 16.0)
+
+[sub_resource type="BoxShape3D" id="Shape_wall_87"]
+size = Vector3(0.5, 4.4, 8.0)
+
+[sub_resource type="BoxShape3D" id="Shape_wall_88"]
+size = Vector3(0.5, 4.4, 4.0)
+
+[sub_resource type="BoxShape3D" id="Shape_wall_89"]
+size = Vector3(0.5, 4.4, 4.0)
+
+[sub_resource type="BoxShape3D" id="Shape_wall_90"]
+size = Vector3(0.5, 4.4, 4.0)
+
+[sub_resource type="BoxShape3D" id="Shape_wall_91"]
+size = Vector3(0.5, 4.4, 16.0)
+
+[sub_resource type="BoxShape3D" id="Shape_wall_92"]
+size = Vector3(0.5, 4.4, 4.0)
+
+[sub_resource type="BoxShape3D" id="Shape_wall_93"]
+size = Vector3(0.5, 4.4, 8.0)
+
+[sub_resource type="BoxShape3D" id="Shape_wall_94"]
+size = Vector3(0.5, 4.4, 8.0)
+
+[sub_resource type="BoxShape3D" id="Shape_wall_95"]
+size = Vector3(0.5, 4.4, 4.0)
+
+[sub_resource type="BoxShape3D" id="Shape_wall_96"]
+size = Vector3(0.5, 4.4, 4.0)
+
+[sub_resource type="BoxShape3D" id="Shape_wall_97"]
+size = Vector3(0.5, 4.4, 12.0)
+
+[sub_resource type="BoxShape3D" id="Shape_wall_98"]
+size = Vector3(0.5, 4.4, 8.0)
+
+[sub_resource type="BoxShape3D" id="Shape_wall_99"]
+size = Vector3(0.5, 4.4, 8.0)
+
+[sub_resource type="BoxShape3D" id="Shape_wall_100"]
+size = Vector3(0.5, 4.4, 60.0)
+
+[sub_resource type="BoxShape3D" id="Shape_wall_101"]
+size = Vector3(0.5, 4.4, 5.0)
+
+[sub_resource type="BoxShape3D" id="Shape_wall_102"]
+size = Vector3(0.5, 4.4, 5.0)
+
+[sub_resource type="BoxShape3D" id="Shape_wall_103"]
+size = Vector3(4.5, 4.4, 0.5)
+
+[sub_resource type="BoxShape3D" id="Shape_wall_104"]
+size = Vector3(0.5, 4.4, 8.0)
+
+[sub_resource type="BoxShape3D" id="Shape_wall_105"]
+size = Vector3(0.5, 4.4, 8.0)
+
+[sub_resource type="BoxShape3D" id="Shape_wall_106"]
+size = Vector3(4.5, 4.4, 0.5)
+
+[node name="Maze" type="Node3D"]
+
+[node name="Floor" type="StaticBody3D" parent="."]
+collision_layer = 1
+collision_mask = 1
+
+[node name="Mesh" type="MeshInstance3D" parent="Floor"]
+position = Vector3(0, -0.25, 0)
+mesh = SubResource("Mesh_floor")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Floor"]
+position = Vector3(0, -0.25, 0)
+shape = SubResource("Shape_floor")
+
+[node name="Walls" type="Node3D" parent="."]
+
+[node name="Wall_000" type="StaticBody3D" parent="Walls"]
+position = Vector3(2.0, 2.2, -30.0)
+collision_layer = 1
+collision_mask = 1
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/Wall_000"]
+scale = Vector3(56.0, 4.4, 0.5)
+mesh = SubResource("Mesh_unit")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Walls/Wall_000"]
+shape = SubResource("Shape_wall_0")
+
+[node name="Wall_001" type="StaticBody3D" parent="Walls"]
+position = Vector3(-12.0, 2.2, -26.0)
+collision_layer = 1
+collision_mask = 1
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/Wall_001"]
+scale = Vector3(4.0, 4.4, 0.5)
+mesh = SubResource("Mesh_unit")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Walls/Wall_001"]
+shape = SubResource("Shape_wall_1")
+
+[node name="Wall_002" type="StaticBody3D" parent="Walls"]
+position = Vector3(4.0, 2.2, -26.0)
+collision_layer = 1
+collision_mask = 1
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/Wall_002"]
+scale = Vector3(4.0, 4.4, 0.5)
+mesh = SubResource("Mesh_unit")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Walls/Wall_002"]
+shape = SubResource("Shape_wall_2")
+
+[node name="Wall_003" type="StaticBody3D" parent="Walls"]
+position = Vector3(20.0, 2.2, -26.0)
+collision_layer = 1
+collision_mask = 1
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/Wall_003"]
+scale = Vector3(12.0, 4.4, 0.5)
+mesh = SubResource("Mesh_unit")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Walls/Wall_003"]
+shape = SubResource("Shape_wall_3")
+
+[node name="Wall_004" type="StaticBody3D" parent="Walls"]
+position = Vector3(-22.0, 2.2, -22.0)
+collision_layer = 1
+collision_mask = 1
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/Wall_004"]
+scale = Vector3(16.0, 4.4, 0.5)
+mesh = SubResource("Mesh_unit")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Walls/Wall_004"]
+shape = SubResource("Shape_wall_4")
+
+[node name="Wall_005" type="StaticBody3D" parent="Walls"]
+position = Vector3(-2.0, 2.2, -22.0)
+collision_layer = 1
+collision_mask = 1
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/Wall_005"]
+scale = Vector3(8.0, 4.4, 0.5)
+mesh = SubResource("Mesh_unit")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Walls/Wall_005"]
+shape = SubResource("Shape_wall_5")
+
+[node name="Wall_006" type="StaticBody3D" parent="Walls"]
+position = Vector3(28.0, 2.2, -22.0)
+collision_layer = 1
+collision_mask = 1
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/Wall_006"]
+scale = Vector3(4.0, 4.4, 0.5)
+mesh = SubResource("Mesh_unit")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Walls/Wall_006"]
+shape = SubResource("Shape_wall_6")
+
+[node name="Wall_007" type="StaticBody3D" parent="Walls"]
+position = Vector3(-8.0, 2.2, -18.0)
+collision_layer = 1
+collision_mask = 1
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/Wall_007"]
+scale = Vector3(4.0, 4.4, 0.5)
+mesh = SubResource("Mesh_unit")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Walls/Wall_007"]
+shape = SubResource("Shape_wall_7")
+
+[node name="Wall_008" type="StaticBody3D" parent="Walls"]
+position = Vector3(6.0, 2.2, -18.0)
+collision_layer = 1
+collision_mask = 1
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/Wall_008"]
+scale = Vector3(16.0, 4.4, 0.5)
+mesh = SubResource("Mesh_unit")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Walls/Wall_008"]
+shape = SubResource("Shape_wall_8")
+
+[node name="Wall_009" type="StaticBody3D" parent="Walls"]
+position = Vector3(22.0, 2.2, -18.0)
+collision_layer = 1
+collision_mask = 1
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/Wall_009"]
+scale = Vector3(8.0, 4.4, 0.5)
+mesh = SubResource("Mesh_unit")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Walls/Wall_009"]
+shape = SubResource("Shape_wall_9")
+
+[node name="Wall_010" type="StaticBody3D" parent="Walls"]
+position = Vector3(-8.0, 2.2, -14.0)
+collision_layer = 1
+collision_mask = 1
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/Wall_010"]
+scale = Vector3(4.0, 4.4, 0.5)
+mesh = SubResource("Mesh_unit")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Walls/Wall_010"]
+shape = SubResource("Shape_wall_10")
+
+[node name="Wall_011" type="StaticBody3D" parent="Walls"]
+position = Vector3(4.0, 2.2, -14.0)
+collision_layer = 1
+collision_mask = 1
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/Wall_011"]
+scale = Vector3(4.0, 4.4, 0.5)
+mesh = SubResource("Mesh_unit")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Walls/Wall_011"]
+shape = SubResource("Shape_wall_11")
+
+[node name="Wall_012" type="StaticBody3D" parent="Walls"]
+position = Vector3(16.0, 2.2, -14.0)
+collision_layer = 1
+collision_mask = 1
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/Wall_012"]
+scale = Vector3(12.0, 4.4, 0.5)
+mesh = SubResource("Mesh_unit")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Walls/Wall_012"]
+shape = SubResource("Shape_wall_12")
+
+[node name="Wall_013" type="StaticBody3D" parent="Walls"]
+position = Vector3(-28.0, 2.2, -10.0)
+collision_layer = 1
+collision_mask = 1
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/Wall_013"]
+scale = Vector3(4.0, 4.4, 0.5)
+mesh = SubResource("Mesh_unit")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Walls/Wall_013"]
+shape = SubResource("Shape_wall_13")
+
+[node name="Wall_014" type="StaticBody3D" parent="Walls"]
+position = Vector3(-14.0, 2.2, -10.0)
+collision_layer = 1
+collision_mask = 1
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/Wall_014"]
+scale = Vector3(8.0, 4.4, 0.5)
+mesh = SubResource("Mesh_unit")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Walls/Wall_014"]
+shape = SubResource("Shape_wall_14")
+
+[node name="Wall_015" type="StaticBody3D" parent="Walls"]
+position = Vector3(-4.0, 2.2, -10.0)
+collision_layer = 1
+collision_mask = 1
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/Wall_015"]
+scale = Vector3(4.0, 4.4, 0.5)
+mesh = SubResource("Mesh_unit")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Walls/Wall_015"]
+shape = SubResource("Shape_wall_15")
+
+[node name="Wall_016" type="StaticBody3D" parent="Walls"]
+position = Vector3(10.0, 2.2, -10.0)
+collision_layer = 1
+collision_mask = 1
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/Wall_016"]
+scale = Vector3(8.0, 4.4, 0.5)
+mesh = SubResource("Mesh_unit")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Walls/Wall_016"]
+shape = SubResource("Shape_wall_16")
+
+[node name="Wall_017" type="StaticBody3D" parent="Walls"]
+position = Vector3(-24.0, 2.2, -6.0)
+collision_layer = 1
+collision_mask = 1
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/Wall_017"]
+scale = Vector3(4.0, 4.4, 0.5)
+mesh = SubResource("Mesh_unit")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Walls/Wall_017"]
+shape = SubResource("Shape_wall_17")
+
+[node name="Wall_018" type="StaticBody3D" parent="Walls"]
+position = Vector3(-10.0, 2.2, -6.0)
+collision_layer = 1
+collision_mask = 1
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/Wall_018"]
+scale = Vector3(8.0, 4.4, 0.5)
+mesh = SubResource("Mesh_unit")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Walls/Wall_018"]
+shape = SubResource("Shape_wall_18")
+
+[node name="Wall_019" type="StaticBody3D" parent="Walls"]
+position = Vector3(12.0, 2.2, -6.0)
+collision_layer = 1
+collision_mask = 1
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/Wall_019"]
+scale = Vector3(4.0, 4.4, 0.5)
+mesh = SubResource("Mesh_unit")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Walls/Wall_019"]
+shape = SubResource("Shape_wall_19")
+
+[node name="Wall_020" type="StaticBody3D" parent="Walls"]
+position = Vector3(24.0, 2.2, -6.0)
+collision_layer = 1
+collision_mask = 1
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/Wall_020"]
+scale = Vector3(4.0, 4.4, 0.5)
+mesh = SubResource("Mesh_unit")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Walls/Wall_020"]
+shape = SubResource("Shape_wall_20")
+
+[node name="Wall_021" type="StaticBody3D" parent="Walls"]
+position = Vector3(-28.0, 2.2, -2.0)
+collision_layer = 1
+collision_mask = 1
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/Wall_021"]
+scale = Vector3(4.0, 4.4, 0.5)
+mesh = SubResource("Mesh_unit")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Walls/Wall_021"]
+shape = SubResource("Shape_wall_21")
+
+[node name="Wall_022" type="StaticBody3D" parent="Walls"]
+position = Vector3(-12.0, 2.2, -2.0)
+collision_layer = 1
+collision_mask = 1
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/Wall_022"]
+scale = Vector3(12.0, 4.4, 0.5)
+mesh = SubResource("Mesh_unit")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Walls/Wall_022"]
+shape = SubResource("Shape_wall_22")
+
+[node name="Wall_023" type="StaticBody3D" parent="Walls"]
+position = Vector3(0.0, 2.2, -2.0)
+collision_layer = 1
+collision_mask = 1
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/Wall_023"]
+scale = Vector3(4.0, 4.4, 0.5)
+mesh = SubResource("Mesh_unit")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Walls/Wall_023"]
+shape = SubResource("Shape_wall_23")
+
+[node name="Wall_024" type="StaticBody3D" parent="Walls"]
+position = Vector3(20.0, 2.2, -2.0)
+collision_layer = 1
+collision_mask = 1
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/Wall_024"]
+scale = Vector3(20.0, 4.4, 0.5)
+mesh = SubResource("Mesh_unit")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Walls/Wall_024"]
+shape = SubResource("Shape_wall_24")
+
+[node name="Wall_025" type="StaticBody3D" parent="Walls"]
+position = Vector3(-20.0, 2.2, 2.0)
+collision_layer = 1
+collision_mask = 1
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/Wall_025"]
+scale = Vector3(12.0, 4.4, 0.5)
+mesh = SubResource("Mesh_unit")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Walls/Wall_025"]
+shape = SubResource("Shape_wall_25")
+
+[node name="Wall_026" type="StaticBody3D" parent="Walls"]
+position = Vector3(-8.0, 2.2, 2.0)
+collision_layer = 1
+collision_mask = 1
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/Wall_026"]
+scale = Vector3(4.0, 4.4, 0.5)
+mesh = SubResource("Mesh_unit")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Walls/Wall_026"]
+shape = SubResource("Shape_wall_26")
+
+[node name="Wall_027" type="StaticBody3D" parent="Walls"]
+position = Vector3(6.0, 2.2, 2.0)
+collision_layer = 1
+collision_mask = 1
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/Wall_027"]
+scale = Vector3(16.0, 4.4, 0.5)
+mesh = SubResource("Mesh_unit")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Walls/Wall_027"]
+shape = SubResource("Shape_wall_27")
+
+[node name="Wall_028" type="StaticBody3D" parent="Walls"]
+position = Vector3(24.0, 2.2, 2.0)
+collision_layer = 1
+collision_mask = 1
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/Wall_028"]
+scale = Vector3(4.0, 4.4, 0.5)
+mesh = SubResource("Mesh_unit")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Walls/Wall_028"]
+shape = SubResource("Shape_wall_28")
+
+[node name="Wall_029" type="StaticBody3D" parent="Walls"]
+position = Vector3(-24.0, 2.2, 6.0)
+collision_layer = 1
+collision_mask = 1
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/Wall_029"]
+scale = Vector3(12.0, 4.4, 0.5)
+mesh = SubResource("Mesh_unit")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Walls/Wall_029"]
+shape = SubResource("Shape_wall_29")
+
+[node name="Wall_030" type="StaticBody3D" parent="Walls"]
+position = Vector3(14.0, 2.2, 6.0)
+collision_layer = 1
+collision_mask = 1
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/Wall_030"]
+scale = Vector3(24.0, 4.4, 0.5)
+mesh = SubResource("Mesh_unit")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Walls/Wall_030"]
+shape = SubResource("Shape_wall_30")
+
+[node name="Wall_031" type="StaticBody3D" parent="Walls"]
+position = Vector3(-28.0, 2.2, 10.0)
+collision_layer = 1
+collision_mask = 1
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/Wall_031"]
+scale = Vector3(4.0, 4.4, 0.5)
+mesh = SubResource("Mesh_unit")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Walls/Wall_031"]
+shape = SubResource("Shape_wall_31")
+
+[node name="Wall_032" type="StaticBody3D" parent="Walls"]
+position = Vector3(-14.0, 2.2, 10.0)
+collision_layer = 1
+collision_mask = 1
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/Wall_032"]
+scale = Vector3(8.0, 4.4, 0.5)
+mesh = SubResource("Mesh_unit")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Walls/Wall_032"]
+shape = SubResource("Shape_wall_32")
+
+[node name="Wall_033" type="StaticBody3D" parent="Walls"]
+position = Vector3(4.0, 2.2, 10.0)
+collision_layer = 1
+collision_mask = 1
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/Wall_033"]
+scale = Vector3(4.0, 4.4, 0.5)
+mesh = SubResource("Mesh_unit")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Walls/Wall_033"]
+shape = SubResource("Shape_wall_33")
+
+[node name="Wall_034" type="StaticBody3D" parent="Walls"]
+position = Vector3(12.0, 2.2, 10.0)
+collision_layer = 1
+collision_mask = 1
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/Wall_034"]
+scale = Vector3(4.0, 4.4, 0.5)
+mesh = SubResource("Mesh_unit")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Walls/Wall_034"]
+shape = SubResource("Shape_wall_34")
+
+[node name="Wall_035" type="StaticBody3D" parent="Walls"]
+position = Vector3(-22.0, 2.2, 14.0)
+collision_layer = 1
+collision_mask = 1
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/Wall_035"]
+scale = Vector3(8.0, 4.4, 0.5)
+mesh = SubResource("Mesh_unit")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Walls/Wall_035"]
+shape = SubResource("Shape_wall_35")
+
+[node name="Wall_036" type="StaticBody3D" parent="Walls"]
+position = Vector3(-2.0, 2.2, 14.0)
+collision_layer = 1
+collision_mask = 1
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/Wall_036"]
+scale = Vector3(8.0, 4.4, 0.5)
+mesh = SubResource("Mesh_unit")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Walls/Wall_036"]
+shape = SubResource("Shape_wall_36")
+
+[node name="Wall_037" type="StaticBody3D" parent="Walls"]
+position = Vector3(8.0, 2.2, 14.0)
+collision_layer = 1
+collision_mask = 1
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/Wall_037"]
+scale = Vector3(4.0, 4.4, 0.5)
+mesh = SubResource("Mesh_unit")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Walls/Wall_037"]
+shape = SubResource("Shape_wall_37")
+
+[node name="Wall_038" type="StaticBody3D" parent="Walls"]
+position = Vector3(20.0, 2.2, 14.0)
+collision_layer = 1
+collision_mask = 1
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/Wall_038"]
+scale = Vector3(12.0, 4.4, 0.5)
+mesh = SubResource("Mesh_unit")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Walls/Wall_038"]
+shape = SubResource("Shape_wall_38")
+
+[node name="Wall_039" type="StaticBody3D" parent="Walls"]
+position = Vector3(-20.0, 2.2, 18.0)
+collision_layer = 1
+collision_mask = 1
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/Wall_039"]
+scale = Vector3(12.0, 4.4, 0.5)
+mesh = SubResource("Mesh_unit")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Walls/Wall_039"]
+shape = SubResource("Shape_wall_39")
+
+[node name="Wall_040" type="StaticBody3D" parent="Walls"]
+position = Vector3(-8.0, 2.2, 18.0)
+collision_layer = 1
+collision_mask = 1
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/Wall_040"]
+scale = Vector3(4.0, 4.4, 0.5)
+mesh = SubResource("Mesh_unit")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Walls/Wall_040"]
+shape = SubResource("Shape_wall_40")
+
+[node name="Wall_041" type="StaticBody3D" parent="Walls"]
+position = Vector3(2.0, 2.2, 18.0)
+collision_layer = 1
+collision_mask = 1
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/Wall_041"]
+scale = Vector3(8.0, 4.4, 0.5)
+mesh = SubResource("Mesh_unit")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Walls/Wall_041"]
+shape = SubResource("Shape_wall_41")
+
+[node name="Wall_042" type="StaticBody3D" parent="Walls"]
+position = Vector3(18.0, 2.2, 18.0)
+collision_layer = 1
+collision_mask = 1
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/Wall_042"]
+scale = Vector3(8.0, 4.4, 0.5)
+mesh = SubResource("Mesh_unit")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Walls/Wall_042"]
+shape = SubResource("Shape_wall_42")
+
+[node name="Wall_043" type="StaticBody3D" parent="Walls"]
+position = Vector3(-18.0, 2.2, 22.0)
+collision_layer = 1
+collision_mask = 1
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/Wall_043"]
+scale = Vector3(8.0, 4.4, 0.5)
+mesh = SubResource("Mesh_unit")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Walls/Wall_043"]
+shape = SubResource("Shape_wall_43")
+
+[node name="Wall_044" type="StaticBody3D" parent="Walls"]
+position = Vector3(-4.0, 2.2, 22.0)
+collision_layer = 1
+collision_mask = 1
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/Wall_044"]
+scale = Vector3(4.0, 4.4, 0.5)
+mesh = SubResource("Mesh_unit")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Walls/Wall_044"]
+shape = SubResource("Shape_wall_44")
+
+[node name="Wall_045" type="StaticBody3D" parent="Walls"]
+position = Vector3(24.0, 2.2, 22.0)
+collision_layer = 1
+collision_mask = 1
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/Wall_045"]
+scale = Vector3(4.0, 4.4, 0.5)
+mesh = SubResource("Mesh_unit")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Walls/Wall_045"]
+shape = SubResource("Shape_wall_45")
+
+[node name="Wall_046" type="StaticBody3D" parent="Walls"]
+position = Vector3(-22.0, 2.2, 26.0)
+collision_layer = 1
+collision_mask = 1
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/Wall_046"]
+scale = Vector3(8.0, 4.4, 0.5)
+mesh = SubResource("Mesh_unit")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Walls/Wall_046"]
+shape = SubResource("Shape_wall_46")
+
+[node name="Wall_047" type="StaticBody3D" parent="Walls"]
+position = Vector3(-4.0, 2.2, 26.0)
+collision_layer = 1
+collision_mask = 1
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/Wall_047"]
+scale = Vector3(4.0, 4.4, 0.5)
+mesh = SubResource("Mesh_unit")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Walls/Wall_047"]
+shape = SubResource("Shape_wall_47")
+
+[node name="Wall_048" type="StaticBody3D" parent="Walls"]
+position = Vector3(8.0, 2.2, 26.0)
+collision_layer = 1
+collision_mask = 1
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/Wall_048"]
+scale = Vector3(12.0, 4.4, 0.5)
+mesh = SubResource("Mesh_unit")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Walls/Wall_048"]
+shape = SubResource("Shape_wall_48")
+
+[node name="Wall_049" type="StaticBody3D" parent="Walls"]
+position = Vector3(24.0, 2.2, 26.0)
+collision_layer = 1
+collision_mask = 1
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/Wall_049"]
+scale = Vector3(12.0, 4.4, 0.5)
+mesh = SubResource("Mesh_unit")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Walls/Wall_049"]
+shape = SubResource("Shape_wall_49")
+
+[node name="Wall_050" type="StaticBody3D" parent="Walls"]
+position = Vector3(-2.0, 2.2, 30.0)
+collision_layer = 1
+collision_mask = 1
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/Wall_050"]
+scale = Vector3(56.0, 4.4, 0.5)
+mesh = SubResource("Mesh_unit")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Walls/Wall_050"]
+shape = SubResource("Shape_wall_50")
+
+[node name="Wall_051" type="StaticBody3D" parent="Walls"]
+position = Vector3(-30.0, 2.2, 0.0)
+collision_layer = 1
+collision_mask = 1
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/Wall_051"]
+scale = Vector3(0.5, 4.4, 60.0)
+mesh = SubResource("Mesh_unit")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Walls/Wall_051"]
+shape = SubResource("Shape_wall_51")
+
+[node name="Wall_052" type="StaticBody3D" parent="Walls"]
+position = Vector3(-26.0, 2.2, -28.0)
+collision_layer = 1
+collision_mask = 1
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/Wall_052"]
+scale = Vector3(0.5, 4.4, 4.0)
+mesh = SubResource("Mesh_unit")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Walls/Wall_052"]
+shape = SubResource("Shape_wall_52")
+
+[node name="Wall_053" type="StaticBody3D" parent="Walls"]
+position = Vector3(-26.0, 2.2, -20.0)
+collision_layer = 1
+collision_mask = 1
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/Wall_053"]
+scale = Vector3(0.5, 4.4, 4.0)
+mesh = SubResource("Mesh_unit")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Walls/Wall_053"]
+shape = SubResource("Shape_wall_53")
+
+[node name="Wall_054" type="StaticBody3D" parent="Walls"]
+position = Vector3(-26.0, 2.2, 22.0)
+collision_layer = 1
+collision_mask = 1
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/Wall_054"]
+scale = Vector3(0.5, 4.4, 8.0)
+mesh = SubResource("Mesh_unit")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Walls/Wall_054"]
+shape = SubResource("Shape_wall_54")
+
+[node name="Wall_055" type="StaticBody3D" parent="Walls"]
+position = Vector3(-22.0, 2.2, -24.0)
+collision_layer = 1
+collision_mask = 1
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/Wall_055"]
+scale = Vector3(0.5, 4.4, 4.0)
+mesh = SubResource("Mesh_unit")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Walls/Wall_055"]
+shape = SubResource("Shape_wall_55")
+
+[node name="Wall_056" type="StaticBody3D" parent="Walls"]
+position = Vector3(-22.0, 2.2, -8.0)
+collision_layer = 1
+collision_mask = 1
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/Wall_056"]
+scale = Vector3(0.5, 4.4, 20.0)
+mesh = SubResource("Mesh_unit")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Walls/Wall_056"]
+shape = SubResource("Shape_wall_56")
+
+[node name="Wall_057" type="StaticBody3D" parent="Walls"]
+position = Vector3(-22.0, 2.2, 12.0)
+collision_layer = 1
+collision_mask = 1
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/Wall_057"]
+scale = Vector3(0.5, 4.4, 4.0)
+mesh = SubResource("Mesh_unit")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Walls/Wall_057"]
+shape = SubResource("Shape_wall_57")
+
+[node name="Wall_058" type="StaticBody3D" parent="Walls"]
+position = Vector3(-18.0, 2.2, -28.0)
+collision_layer = 1
+collision_mask = 1
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/Wall_058"]
+scale = Vector3(0.5, 4.4, 4.0)
+mesh = SubResource("Mesh_unit")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Walls/Wall_058"]
+shape = SubResource("Shape_wall_58")
+
+[node name="Wall_059" type="StaticBody3D" parent="Walls"]
+position = Vector3(-18.0, 2.2, -14.0)
+collision_layer = 1
+collision_mask = 1
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/Wall_059"]
+scale = Vector3(0.5, 4.4, 8.0)
+mesh = SubResource("Mesh_unit")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Walls/Wall_059"]
+shape = SubResource("Shape_wall_59")
+
+[node name="Wall_060" type="StaticBody3D" parent="Walls"]
+position = Vector3(-18.0, 2.2, -4.0)
+collision_layer = 1
+collision_mask = 1
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/Wall_060"]
+scale = Vector3(0.5, 4.4, 4.0)
+mesh = SubResource("Mesh_unit")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Walls/Wall_060"]
+shape = SubResource("Shape_wall_60")
+
+[node name="Wall_061" type="StaticBody3D" parent="Walls"]
+position = Vector3(-18.0, 2.2, 10.0)
+collision_layer = 1
+collision_mask = 1
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/Wall_061"]
+scale = Vector3(0.5, 4.4, 8.0)
+mesh = SubResource("Mesh_unit")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Walls/Wall_061"]
+shape = SubResource("Shape_wall_61")
+
+[node name="Wall_062" type="StaticBody3D" parent="Walls"]
+position = Vector3(-14.0, 2.2, -22.0)
+collision_layer = 1
+collision_mask = 1
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/Wall_062"]
+scale = Vector3(0.5, 4.4, 8.0)
+mesh = SubResource("Mesh_unit")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Walls/Wall_062"]
+shape = SubResource("Shape_wall_62")
+
+[node name="Wall_063" type="StaticBody3D" parent="Walls"]
+position = Vector3(-14.0, 2.2, -12.0)
+collision_layer = 1
+collision_mask = 1
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/Wall_063"]
+scale = Vector3(0.5, 4.4, 4.0)
+mesh = SubResource("Mesh_unit")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Walls/Wall_063"]
+shape = SubResource("Shape_wall_63")
+
+[node name="Wall_064" type="StaticBody3D" parent="Walls"]
+position = Vector3(-14.0, 2.2, 4.0)
+collision_layer = 1
+collision_mask = 1
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/Wall_064"]
+scale = Vector3(0.5, 4.4, 4.0)
+mesh = SubResource("Mesh_unit")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Walls/Wall_064"]
+shape = SubResource("Shape_wall_64")
+
+[node name="Wall_065" type="StaticBody3D" parent="Walls"]
+position = Vector3(-14.0, 2.2, 22.0)
+collision_layer = 1
+collision_mask = 1
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/Wall_065"]
+scale = Vector3(0.5, 4.4, 16.0)
+mesh = SubResource("Mesh_unit")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Walls/Wall_065"]
+shape = SubResource("Shape_wall_65")
+
+[node name="Wall_066" type="StaticBody3D" parent="Walls"]
+position = Vector3(-10.0, 2.2, -24.0)
+collision_layer = 1
+collision_mask = 1
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/Wall_066"]
+scale = Vector3(0.5, 4.4, 4.0)
+mesh = SubResource("Mesh_unit")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Walls/Wall_066"]
+shape = SubResource("Shape_wall_66")
+
+[node name="Wall_067" type="StaticBody3D" parent="Walls"]
+position = Vector3(-10.0, 2.2, -16.0)
+collision_layer = 1
+collision_mask = 1
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/Wall_067"]
+scale = Vector3(0.5, 4.4, 4.0)
+mesh = SubResource("Mesh_unit")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Walls/Wall_067"]
+shape = SubResource("Shape_wall_67")
+
+[node name="Wall_068" type="StaticBody3D" parent="Walls"]
+position = Vector3(-10.0, 2.2, -8.0)
+collision_layer = 1
+collision_mask = 1
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/Wall_068"]
+scale = Vector3(0.5, 4.4, 4.0)
+mesh = SubResource("Mesh_unit")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Walls/Wall_068"]
+shape = SubResource("Shape_wall_68")
+
+[node name="Wall_069" type="StaticBody3D" parent="Walls"]
+position = Vector3(-10.0, 2.2, 8.0)
+collision_layer = 1
+collision_mask = 1
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/Wall_069"]
+scale = Vector3(0.5, 4.4, 12.0)
+mesh = SubResource("Mesh_unit")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Walls/Wall_069"]
+shape = SubResource("Shape_wall_69")
+
+[node name="Wall_070" type="StaticBody3D" parent="Walls"]
+position = Vector3(-10.0, 2.2, 20.0)
+collision_layer = 1
+collision_mask = 1
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/Wall_070"]
+scale = Vector3(0.5, 4.4, 4.0)
+mesh = SubResource("Mesh_unit")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Walls/Wall_070"]
+shape = SubResource("Shape_wall_70")
+
+[node name="Wall_071" type="StaticBody3D" parent="Walls"]
+position = Vector3(-6.0, 2.2, -24.0)
+collision_layer = 1
+collision_mask = 1
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/Wall_071"]
+scale = Vector3(0.5, 4.4, 12.0)
+mesh = SubResource("Mesh_unit")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Walls/Wall_071"]
+shape = SubResource("Shape_wall_71")
+
+[node name="Wall_072" type="StaticBody3D" parent="Walls"]
+position = Vector3(-6.0, 2.2, -12.0)
+collision_layer = 1
+collision_mask = 1
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/Wall_072"]
+scale = Vector3(0.5, 4.4, 4.0)
+mesh = SubResource("Mesh_unit")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Walls/Wall_072"]
+shape = SubResource("Shape_wall_72")
+
+[node name="Wall_073" type="StaticBody3D" parent="Walls"]
+position = Vector3(-6.0, 2.2, 10.0)
+collision_layer = 1
+collision_mask = 1
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/Wall_073"]
+scale = Vector3(0.5, 4.4, 8.0)
+mesh = SubResource("Mesh_unit")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Walls/Wall_073"]
+shape = SubResource("Shape_wall_73")
+
+[node name="Wall_074" type="StaticBody3D" parent="Walls"]
+position = Vector3(-6.0, 2.2, 24.0)
+collision_layer = 1
+collision_mask = 1
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/Wall_074"]
+scale = Vector3(0.5, 4.4, 4.0)
+mesh = SubResource("Mesh_unit")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Walls/Wall_074"]
+shape = SubResource("Shape_wall_74")
+
+[node name="Wall_075" type="StaticBody3D" parent="Walls"]
+position = Vector3(-2.0, 2.2, -24.0)
+collision_layer = 1
+collision_mask = 1
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/Wall_075"]
+scale = Vector3(0.5, 4.4, 4.0)
+mesh = SubResource("Mesh_unit")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Walls/Wall_075"]
+shape = SubResource("Shape_wall_75")
+
+[node name="Wall_076" type="StaticBody3D" parent="Walls"]
+position = Vector3(-2.0, 2.2, -8.0)
+collision_layer = 1
+collision_mask = 1
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/Wall_076"]
+scale = Vector3(0.5, 4.4, 12.0)
+mesh = SubResource("Mesh_unit")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Walls/Wall_076"]
+shape = SubResource("Shape_wall_76")
+
+[node name="Wall_077" type="StaticBody3D" parent="Walls"]
+position = Vector3(-2.0, 2.2, 6.0)
+collision_layer = 1
+collision_mask = 1
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/Wall_077"]
+scale = Vector3(0.5, 4.4, 8.0)
+mesh = SubResource("Mesh_unit")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Walls/Wall_077"]
+shape = SubResource("Shape_wall_77")
+
+[node name="Wall_078" type="StaticBody3D" parent="Walls"]
+position = Vector3(-2.0, 2.2, 18.0)
+collision_layer = 1
+collision_mask = 1
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/Wall_078"]
+scale = Vector3(0.5, 4.4, 8.0)
+mesh = SubResource("Mesh_unit")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Walls/Wall_078"]
+shape = SubResource("Shape_wall_78")
+
+[node name="Wall_079" type="StaticBody3D" parent="Walls"]
+position = Vector3(2.0, 2.2, -16.0)
+collision_layer = 1
+collision_mask = 1
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/Wall_079"]
+scale = Vector3(0.5, 4.4, 4.0)
+mesh = SubResource("Mesh_unit")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Walls/Wall_079"]
+shape = SubResource("Shape_wall_79")
+
+[node name="Wall_080" type="StaticBody3D" parent="Walls"]
+position = Vector3(2.0, 2.2, -6.0)
+collision_layer = 1
+collision_mask = 1
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/Wall_080"]
+scale = Vector3(0.5, 4.4, 8.0)
+mesh = SubResource("Mesh_unit")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Walls/Wall_080"]
+shape = SubResource("Shape_wall_80")
+
+[node name="Wall_081" type="StaticBody3D" parent="Walls"]
+position = Vector3(2.0, 2.2, 10.0)
+collision_layer = 1
+collision_mask = 1
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/Wall_081"]
+scale = Vector3(0.5, 4.4, 8.0)
+mesh = SubResource("Mesh_unit")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Walls/Wall_081"]
+shape = SubResource("Shape_wall_81")
+
+[node name="Wall_082" type="StaticBody3D" parent="Walls"]
+position = Vector3(2.0, 2.2, 26.0)
+collision_layer = 1
+collision_mask = 1
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/Wall_082"]
+scale = Vector3(0.5, 4.4, 8.0)
+mesh = SubResource("Mesh_unit")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Walls/Wall_082"]
+shape = SubResource("Shape_wall_82")
+
+[node name="Wall_083" type="StaticBody3D" parent="Walls"]
+position = Vector3(6.0, 2.2, -22.0)
+collision_layer = 1
+collision_mask = 1
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/Wall_083"]
+scale = Vector3(0.5, 4.4, 8.0)
+mesh = SubResource("Mesh_unit")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Walls/Wall_083"]
+shape = SubResource("Shape_wall_83")
+
+[node name="Wall_084" type="StaticBody3D" parent="Walls"]
+position = Vector3(6.0, 2.2, -6.0)
+collision_layer = 1
+collision_mask = 1
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/Wall_084"]
+scale = Vector3(0.5, 4.4, 16.0)
+mesh = SubResource("Mesh_unit")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Walls/Wall_084"]
+shape = SubResource("Shape_wall_84")
+
+[node name="Wall_085" type="StaticBody3D" parent="Walls"]
+position = Vector3(10.0, 2.2, -26.0)
+collision_layer = 1
+collision_mask = 1
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/Wall_085"]
+scale = Vector3(0.5, 4.4, 8.0)
+mesh = SubResource("Mesh_unit")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Walls/Wall_085"]
+shape = SubResource("Shape_wall_85")
+
+[node name="Wall_086" type="StaticBody3D" parent="Walls"]
+position = Vector3(10.0, 2.2, 18.0)
+collision_layer = 1
+collision_mask = 1
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/Wall_086"]
+scale = Vector3(0.5, 4.4, 16.0)
+mesh = SubResource("Mesh_unit")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Walls/Wall_086"]
+shape = SubResource("Shape_wall_86")
+
+[node name="Wall_087" type="StaticBody3D" parent="Walls"]
+position = Vector3(14.0, 2.2, -22.0)
+collision_layer = 1
+collision_mask = 1
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/Wall_087"]
+scale = Vector3(0.5, 4.4, 8.0)
+mesh = SubResource("Mesh_unit")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Walls/Wall_087"]
+shape = SubResource("Shape_wall_87")
+
+[node name="Wall_088" type="StaticBody3D" parent="Walls"]
+position = Vector3(14.0, 2.2, -8.0)
+collision_layer = 1
+collision_mask = 1
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/Wall_088"]
+scale = Vector3(0.5, 4.4, 4.0)
+mesh = SubResource("Mesh_unit")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Walls/Wall_088"]
+shape = SubResource("Shape_wall_88")
+
+[node name="Wall_089" type="StaticBody3D" parent="Walls"]
+position = Vector3(14.0, 2.2, 12.0)
+collision_layer = 1
+collision_mask = 1
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/Wall_089"]
+scale = Vector3(0.5, 4.4, 4.0)
+mesh = SubResource("Mesh_unit")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Walls/Wall_089"]
+shape = SubResource("Shape_wall_89")
+
+[node name="Wall_090" type="StaticBody3D" parent="Walls"]
+position = Vector3(14.0, 2.2, 20.0)
+collision_layer = 1
+collision_mask = 1
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/Wall_090"]
+scale = Vector3(0.5, 4.4, 4.0)
+mesh = SubResource("Mesh_unit")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Walls/Wall_090"]
+shape = SubResource("Shape_wall_90")
+
+[node name="Wall_091" type="StaticBody3D" parent="Walls"]
+position = Vector3(18.0, 2.2, -6.0)
+collision_layer = 1
+collision_mask = 1
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/Wall_091"]
+scale = Vector3(0.5, 4.4, 16.0)
+mesh = SubResource("Mesh_unit")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Walls/Wall_091"]
+shape = SubResource("Shape_wall_91")
+
+[node name="Wall_092" type="StaticBody3D" parent="Walls"]
+position = Vector3(18.0, 2.2, 8.0)
+collision_layer = 1
+collision_mask = 1
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/Wall_092"]
+scale = Vector3(0.5, 4.4, 4.0)
+mesh = SubResource("Mesh_unit")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Walls/Wall_092"]
+shape = SubResource("Shape_wall_92")
+
+[node name="Wall_093" type="StaticBody3D" parent="Walls"]
+position = Vector3(18.0, 2.2, 22.0)
+collision_layer = 1
+collision_mask = 1
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/Wall_093"]
+scale = Vector3(0.5, 4.4, 8.0)
+mesh = SubResource("Mesh_unit")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Walls/Wall_093"]
+shape = SubResource("Shape_wall_93")
+
+[node name="Wall_094" type="StaticBody3D" parent="Walls"]
+position = Vector3(22.0, 2.2, -22.0)
+collision_layer = 1
+collision_mask = 1
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/Wall_094"]
+scale = Vector3(0.5, 4.4, 8.0)
+mesh = SubResource("Mesh_unit")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Walls/Wall_094"]
+shape = SubResource("Shape_wall_94")
+
+[node name="Wall_095" type="StaticBody3D" parent="Walls"]
+position = Vector3(22.0, 2.2, -8.0)
+collision_layer = 1
+collision_mask = 1
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/Wall_095"]
+scale = Vector3(0.5, 4.4, 4.0)
+mesh = SubResource("Mesh_unit")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Walls/Wall_095"]
+shape = SubResource("Shape_wall_95")
+
+[node name="Wall_096" type="StaticBody3D" parent="Walls"]
+position = Vector3(22.0, 2.2, 12.0)
+collision_layer = 1
+collision_mask = 1
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/Wall_096"]
+scale = Vector3(0.5, 4.4, 4.0)
+mesh = SubResource("Mesh_unit")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Walls/Wall_096"]
+shape = SubResource("Shape_wall_96")
+
+[node name="Wall_097" type="StaticBody3D" parent="Walls"]
+position = Vector3(26.0, 2.2, -12.0)
+collision_layer = 1
+collision_mask = 1
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/Wall_097"]
+scale = Vector3(0.5, 4.4, 12.0)
+mesh = SubResource("Mesh_unit")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Walls/Wall_097"]
+shape = SubResource("Shape_wall_97")
+
+[node name="Wall_098" type="StaticBody3D" parent="Walls"]
+position = Vector3(26.0, 2.2, 6.0)
+collision_layer = 1
+collision_mask = 1
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/Wall_098"]
+scale = Vector3(0.5, 4.4, 8.0)
+mesh = SubResource("Mesh_unit")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Walls/Wall_098"]
+shape = SubResource("Shape_wall_98")
+
+[node name="Wall_099" type="StaticBody3D" parent="Walls"]
+position = Vector3(26.0, 2.2, 18.0)
+collision_layer = 1
+collision_mask = 1
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/Wall_099"]
+scale = Vector3(0.5, 4.4, 8.0)
+mesh = SubResource("Mesh_unit")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Walls/Wall_099"]
+shape = SubResource("Shape_wall_99")
+
+[node name="Wall_100" type="StaticBody3D" parent="Walls"]
+position = Vector3(30.0, 2.2, 0.0)
+collision_layer = 1
+collision_mask = 1
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/Wall_100"]
+scale = Vector3(0.5, 4.4, 60.0)
+mesh = SubResource("Mesh_unit")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Walls/Wall_100"]
+shape = SubResource("Shape_wall_100")
+
+[node name="Wall_101" type="StaticBody3D" parent="Walls"]
+position = Vector3(-30.0, 2.2, -32.5)
+collision_layer = 1
+collision_mask = 1
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/Wall_101"]
+scale = Vector3(0.5, 4.4, 5.0)
+mesh = SubResource("Mesh_unit")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Walls/Wall_101"]
+shape = SubResource("Shape_wall_101")
+
+[node name="Wall_102" type="StaticBody3D" parent="Walls"]
+position = Vector3(-26.0, 2.2, -32.5)
+collision_layer = 1
+collision_mask = 1
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/Wall_102"]
+scale = Vector3(0.5, 4.4, 5.0)
+mesh = SubResource("Mesh_unit")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Walls/Wall_102"]
+shape = SubResource("Shape_wall_102")
+
+[node name="Wall_103" type="StaticBody3D" parent="Walls"]
+position = Vector3(-28.0, 2.2, -35.0)
+collision_layer = 1
+collision_mask = 1
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/Wall_103"]
+scale = Vector3(4.5, 4.4, 0.5)
+mesh = SubResource("Mesh_unit")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Walls/Wall_103"]
+shape = SubResource("Shape_wall_103")
+
+[node name="Wall_104" type="StaticBody3D" parent="Walls"]
+position = Vector3(26.0, 2.2, 34.0)
+collision_layer = 1
+collision_mask = 1
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/Wall_104"]
+scale = Vector3(0.5, 4.4, 8.0)
+mesh = SubResource("Mesh_unit")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Walls/Wall_104"]
+shape = SubResource("Shape_wall_104")
+
+[node name="Wall_105" type="StaticBody3D" parent="Walls"]
+position = Vector3(30.0, 2.2, 34.0)
+collision_layer = 1
+collision_mask = 1
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/Wall_105"]
+scale = Vector3(0.5, 4.4, 8.0)
+mesh = SubResource("Mesh_unit")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Walls/Wall_105"]
+shape = SubResource("Shape_wall_105")
+
+[node name="Wall_106" type="StaticBody3D" parent="Walls"]
+position = Vector3(28.0, 2.2, 38.0)
+collision_layer = 1
+collision_mask = 1
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/Wall_106"]
+scale = Vector3(4.5, 4.4, 0.5)
+mesh = SubResource("Mesh_unit")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Walls/Wall_106"]
+shape = SubResource("Shape_wall_106")
+
+[node name="Decor" type="Node3D" parent="."]
+
+[node name="Rocks" type="Node3D" parent="Decor"]
+
+[node name="Rock_0" type="MeshInstance3D" parent="Decor/Rocks"]
+position = Vector3(10.722, 0.081, 28.000)
+scale = Vector3(0.262, 0.158, 0.299)
+mesh = SubResource("Mesh_rock")
+
+[node name="Rock_1" type="MeshInstance3D" parent="Decor/Rocks"]
+position = Vector3(12.000, 0.097, -6.724)
+scale = Vector3(0.395, 0.188, 0.301)
+mesh = SubResource("Mesh_rock")
+
+[node name="Rock_2" type="MeshInstance3D" parent="Decor/Rocks"]
+position = Vector3(-24.000, 0.086, 1.264)
+scale = Vector3(0.277, 0.168, 0.255)
+mesh = SubResource("Mesh_rock")
+
+[node name="Rock_3" type="MeshInstance3D" parent="Decor/Rocks"]
+position = Vector3(-25.182, 0.086, -8.000)
+scale = Vector3(0.356, 0.167, 0.334)
+mesh = SubResource("Mesh_rock")
+
+[node name="Rock_4" type="MeshInstance3D" parent="Decor/Rocks"]
+position = Vector3(5.447, 0.077, 24.000)
+scale = Vector3(0.224, 0.149, 0.246)
+mesh = SubResource("Mesh_rock")
+
+[node name="Rock_5" type="MeshInstance3D" parent="Decor/Rocks"]
+position = Vector3(-24.000, 0.109, 22.742)
+scale = Vector3(0.349, 0.212, 0.369)
+mesh = SubResource("Mesh_rock")
+
+[node name="Rock_6" type="MeshInstance3D" parent="Decor/Rocks"]
+position = Vector3(4.000, 0.131, -26.761)
+scale = Vector3(0.409, 0.255, 0.439)
+mesh = SubResource("Mesh_rock")
+
+[node name="Rock_7" type="MeshInstance3D" parent="Decor/Rocks"]
+position = Vector3(18.606, 0.086, 20.000)
+scale = Vector3(0.342, 0.168, 0.304)
+mesh = SubResource("Mesh_rock")
+
+[node name="Rock_8" type="MeshInstance3D" parent="Decor/Rocks"]
+position = Vector3(-26.722, 0.101, 12.000)
+scale = Vector3(0.288, 0.196, 0.314)
+mesh = SubResource("Mesh_rock")
+
+[node name="Rock_9" type="MeshInstance3D" parent="Decor/Rocks"]
+position = Vector3(6.580, 0.105, -4.000)
+scale = Vector3(0.415, 0.205, 0.319)
+mesh = SubResource("Mesh_rock")
+
+[node name="Rock_10" type="MeshInstance3D" parent="Decor/Rocks"]
+position = Vector3(8.000, 0.109, -17.432)
+scale = Vector3(0.356, 0.212, 0.423)
+mesh = SubResource("Mesh_rock")
+
+[node name="Rock_11" type="MeshInstance3D" parent="Decor/Rocks"]
+position = Vector3(-28.000, 0.103, -14.895)
+scale = Vector3(0.340, 0.200, 0.387)
+mesh = SubResource("Mesh_rock")
+
+[node name="Rock_12" type="MeshInstance3D" parent="Decor/Rocks"]
+position = Vector3(-4.000, 0.105, -25.420)
+scale = Vector3(0.347, 0.204, 0.393)
+mesh = SubResource("Mesh_rock")
+
+[node name="Rock_13" type="MeshInstance3D" parent="Decor/Rocks"]
+position = Vector3(-17.143, 0.100, -8.000)
+scale = Vector3(0.333, 0.195, 0.389)
+mesh = SubResource("Mesh_rock")
+
+[node name="Plants" type="Node3D" parent="Decor"]
+
+[node name="Plant_0" type="MeshInstance3D" parent="Decor/Plants"]
+position = Vector3(17.331, 0.323, -28.000)
+scale = Vector3(0.719, 0.719, 0.719)
+mesh = SubResource("Mesh_veg")
+
+[node name="Plant_1" type="MeshInstance3D" parent="Decor/Plants"]
+position = Vector3(2.505, 0.422, 12.000)
+scale = Vector3(0.939, 0.939, 0.939)
+mesh = SubResource("Mesh_veg")
+
+[node name="Plant_2" type="MeshInstance3D" parent="Decor/Plants"]
+position = Vector3(24.000, 0.583, -14.609)
+scale = Vector3(1.296, 1.296, 1.296)
+mesh = SubResource("Mesh_veg")
+
+[node name="Plant_3" type="MeshInstance3D" parent="Decor/Plants"]
+position = Vector3(-25.325, 0.557, -4.000)
+scale = Vector3(1.238, 1.238, 1.238)
+mesh = SubResource("Mesh_veg")
+
+[node name="Plant_4" type="MeshInstance3D" parent="Decor/Plants"]
+position = Vector3(-13.467, 0.493, 12.000)
+scale = Vector3(1.095, 1.095, 1.095)
+mesh = SubResource("Mesh_veg")
+
+[node name="Plant_5" type="MeshInstance3D" parent="Decor/Plants"]
+position = Vector3(-16.000, 0.343, -14.770)
+scale = Vector3(0.763, 0.763, 0.763)
+mesh = SubResource("Mesh_veg")
+
+[node name="Plant_6" type="MeshInstance3D" parent="Decor/Plants"]
+position = Vector3(25.462, 0.446, 8.000)
+scale = Vector3(0.991, 0.991, 0.991)
+mesh = SubResource("Mesh_veg")
+
+[node name="Plant_7" type="MeshInstance3D" parent="Decor/Plants"]
+position = Vector3(17.237, 0.355, -8.000)
+scale = Vector3(0.790, 0.790, 0.790)
+mesh = SubResource("Mesh_veg")
+
+[node name="Plant_8" type="MeshInstance3D" parent="Decor/Plants"]
+position = Vector3(-28.000, 0.563, -6.525)
+scale = Vector3(1.251, 1.251, 1.251)
+mesh = SubResource("Mesh_veg")
+
+[node name="Plant_9" type="MeshInstance3D" parent="Decor/Plants"]
+position = Vector3(-8.000, 0.321, 25.239)
+scale = Vector3(0.712, 0.712, 0.712)
+mesh = SubResource("Mesh_veg")
+
+[node name="Columns" type="Node3D" parent="Decor"]
+
+[node name="Column_0" type="Node3D" parent="Decor/Columns"]
+position = Vector3(-31.4, 0, -32.0)
+
+[node name="Shaft" type="MeshInstance3D" parent="Decor/Columns/Column_0"]
+position = Vector3(0, 2.2, 0)
+mesh = SubResource("Mesh_column")
+
+[node name="Base" type="MeshInstance3D" parent="Decor/Columns/Column_0"]
+position = Vector3(0, 0.18, 0)
+mesh = SubResource("Mesh_column_base")
+
+[node name="Cap" type="MeshInstance3D" parent="Decor/Columns/Column_0"]
+position = Vector3(0, 4.5, 0)
+mesh = SubResource("Mesh_column_cap")
+
+[node name="Column_1" type="Node3D" parent="Decor/Columns"]
+position = Vector3(-24.6, 0, -32.0)
+
+[node name="Shaft" type="MeshInstance3D" parent="Decor/Columns/Column_1"]
+position = Vector3(0, 2.2, 0)
+mesh = SubResource("Mesh_column")
+
+[node name="Base" type="MeshInstance3D" parent="Decor/Columns/Column_1"]
+position = Vector3(0, 0.18, 0)
+mesh = SubResource("Mesh_column_base")
+
+[node name="Cap" type="MeshInstance3D" parent="Decor/Columns/Column_1"]
+position = Vector3(0, 4.5, 0)
+mesh = SubResource("Mesh_column_cap")
+
+[node name="Column_2" type="Node3D" parent="Decor/Columns"]
+position = Vector3(24.6, 0, 32.0)
+
+[node name="Shaft" type="MeshInstance3D" parent="Decor/Columns/Column_2"]
+position = Vector3(0, 2.2, 0)
+mesh = SubResource("Mesh_column")
+
+[node name="Base" type="MeshInstance3D" parent="Decor/Columns/Column_2"]
+position = Vector3(0, 0.18, 0)
+mesh = SubResource("Mesh_column_base")
+
+[node name="Cap" type="MeshInstance3D" parent="Decor/Columns/Column_2"]
+position = Vector3(0, 4.5, 0)
+mesh = SubResource("Mesh_column_cap")
+
+[node name="Column_3" type="Node3D" parent="Decor/Columns"]
+position = Vector3(31.4, 0, 32.0)
+
+[node name="Shaft" type="MeshInstance3D" parent="Decor/Columns/Column_3"]
+position = Vector3(0, 2.2, 0)
+mesh = SubResource("Mesh_column")
+
+[node name="Base" type="MeshInstance3D" parent="Decor/Columns/Column_3"]
+position = Vector3(0, 0.18, 0)
+mesh = SubResource("Mesh_column_base")
+
+[node name="Cap" type="MeshInstance3D" parent="Decor/Columns/Column_3"]
+position = Vector3(0, 4.5, 0)
+mesh = SubResource("Mesh_column_cap")
+
+[node name="Obelisks" type="Node3D" parent="Decor"]
+
+[node name="Obelisk_0" type="Node3D" parent="Decor/Obelisks"]
+position = Vector3(-34, 0, -34)
+
+[node name="Body" type="MeshInstance3D" parent="Decor/Obelisks/Obelisk_0"]
+position = Vector3(0, 1.7, 0)
+mesh = SubResource("Mesh_obelisk")
+
+[node name="Rune" type="MeshInstance3D" parent="Decor/Obelisks/Obelisk_0"]
+position = Vector3(0, 1.75, 0)
+mesh = SubResource("Mesh_obelisk_rune")
+
+[node name="Obelisk_1" type="Node3D" parent="Decor/Obelisks"]
+position = Vector3(34, 0, -34)
+
+[node name="Body" type="MeshInstance3D" parent="Decor/Obelisks/Obelisk_1"]
+position = Vector3(0, 1.7, 0)
+mesh = SubResource("Mesh_obelisk")
+
+[node name="Rune" type="MeshInstance3D" parent="Decor/Obelisks/Obelisk_1"]
+position = Vector3(0, 1.75, 0)
+mesh = SubResource("Mesh_obelisk_rune")
+
+[node name="Obelisk_2" type="Node3D" parent="Decor/Obelisks"]
+position = Vector3(-34, 0, 34)
+
+[node name="Body" type="MeshInstance3D" parent="Decor/Obelisks/Obelisk_2"]
+position = Vector3(0, 1.7, 0)
+mesh = SubResource("Mesh_obelisk")
+
+[node name="Rune" type="MeshInstance3D" parent="Decor/Obelisks/Obelisk_2"]
+position = Vector3(0, 1.75, 0)
+mesh = SubResource("Mesh_obelisk_rune")
+
+[node name="Obelisk_3" type="Node3D" parent="Decor/Obelisks"]
+position = Vector3(34, 0, 34)
+
+[node name="Body" type="MeshInstance3D" parent="Decor/Obelisks/Obelisk_3"]
+position = Vector3(0, 1.7, 0)
+mesh = SubResource("Mesh_obelisk")
+
+[node name="Rune" type="MeshInstance3D" parent="Decor/Obelisks/Obelisk_3"]
+position = Vector3(0, 1.75, 0)
+mesh = SubResource("Mesh_obelisk_rune")
+
+[node name="Runes" type="Node3D" parent="Decor"]
+
+[node name="Rune_0" type="Node3D" parent="Decor/Runes"]
+position = Vector3(-28.0, 0, -28.0)
+
+[node name="Disc" type="MeshInstance3D" parent="Decor/Runes/Rune_0"]
+position = Vector3(0, 0.02, 0)
+mesh = SubResource("Mesh_rune_disc_gold")
+
+[node name="Ring" type="MeshInstance3D" parent="Decor/Runes/Rune_0"]
+position = Vector3(0, 0.04, 0)
+mesh = SubResource("Mesh_rune_ring")
+
+[node name="Rune_1" type="Node3D" parent="Decor/Runes"]
+position = Vector3(4.0, 0, 28.0)
+
+[node name="Disc" type="MeshInstance3D" parent="Decor/Runes/Rune_1"]
+position = Vector3(0, 0.02, 0)
+mesh = SubResource("Mesh_rune_disc")
+
+[node name="Ring" type="MeshInstance3D" parent="Decor/Runes/Rune_1"]
+position = Vector3(0, 0.04, 0)
+mesh = SubResource("Mesh_rune_ring")
+
+[node name="Rune_2" type="Node3D" parent="Decor/Runes"]
+position = Vector3(28.0, 0, 28.0)
+
+[node name="Disc" type="MeshInstance3D" parent="Decor/Runes/Rune_2"]
+position = Vector3(0, 0.02, 0)
+mesh = SubResource("Mesh_rune_disc_green")
+
+[node name="Ring" type="MeshInstance3D" parent="Decor/Runes/Rune_2"]
+position = Vector3(0, 0.04, 0)
+mesh = SubResource("Mesh_rune_ring")
+
+[node name="Torches" type="Node3D" parent="Decor"]
+
+[node name="Torch_0" type="Node3D" parent="Decor/Torches"]
+position = Vector3(-29.450, 2.35, -10.800)
+
+[node name="Handle" type="MeshInstance3D" parent="Decor/Torches/Torch_0"]
+position = Vector3(0, -0.35, 0)
+mesh = SubResource("Mesh_torch")
+
+[node name="Flame" type="MeshInstance3D" parent="Decor/Torches/Torch_0"]
+position = Vector3(0, 0.1, 0)
+mesh = SubResource("Mesh_flame")
+
+[node name="Light" type="OmniLight3D" parent="Decor/Torches/Torch_0"]
+position = Vector3(0, 0.28, 0)
+light_color = Color(1, 0.6, 0.26, 1)
+light_energy = 1.7
+omni_range = 7.5
+shadow_enabled = false
+script = ExtResource("3_torch")
+
+[node name="Torch_1" type="Node3D" parent="Decor/Torches"]
+position = Vector3(29.450, 2.35, 0.000)
+
+[node name="Handle" type="MeshInstance3D" parent="Decor/Torches/Torch_1"]
+position = Vector3(0, -0.35, 0)
+mesh = SubResource("Mesh_torch")
+
+[node name="Flame" type="MeshInstance3D" parent="Decor/Torches/Torch_1"]
+position = Vector3(0, 0.1, 0)
+mesh = SubResource("Mesh_flame")
+
+[node name="Light" type="OmniLight3D" parent="Decor/Torches/Torch_1"]
+position = Vector3(0, 0.28, 0)
+light_color = Color(1, 0.6, 0.26, 1)
+light_energy = 1.7
+omni_range = 7.5
+shadow_enabled = false
+script = ExtResource("3_torch")
+
+[node name="Torch_2" type="Node3D" parent="Decor/Torches"]
+position = Vector3(12.080, 2.35, -29.450)
+
+[node name="Handle" type="MeshInstance3D" parent="Decor/Torches/Torch_2"]
+position = Vector3(0, -0.35, 0)
+mesh = SubResource("Mesh_torch")
+
+[node name="Flame" type="MeshInstance3D" parent="Decor/Torches/Torch_2"]
+position = Vector3(0, 0.1, 0)
+mesh = SubResource("Mesh_flame")
+
+[node name="Light" type="OmniLight3D" parent="Decor/Torches/Torch_2"]
+position = Vector3(0, 0.28, 0)
+light_color = Color(1, 0.6, 0.26, 1)
+light_energy = 1.7
+omni_range = 7.5
+shadow_enabled = false
+script = ExtResource("3_torch")
+
+[node name="Torch_3" type="Node3D" parent="Decor/Torches"]
+position = Vector3(-12.080, 2.35, 29.450)
+
+[node name="Handle" type="MeshInstance3D" parent="Decor/Torches/Torch_3"]
+position = Vector3(0, -0.35, 0)
+mesh = SubResource("Mesh_torch")
+
+[node name="Flame" type="MeshInstance3D" parent="Decor/Torches/Torch_3"]
+position = Vector3(0, 0.1, 0)
+mesh = SubResource("Mesh_flame")
+
+[node name="Light" type="OmniLight3D" parent="Decor/Torches/Torch_3"]
+position = Vector3(0, 0.28, 0)
+light_color = Color(1, 0.6, 0.26, 1)
+light_energy = 1.7
+omni_range = 7.5
+shadow_enabled = false
+script = ExtResource("3_torch")
+
+[node name="Torch_4" type="Node3D" parent="Decor/Torches"]
+position = Vector3(14.000, 2.35, 6.550)
+
+[node name="Handle" type="MeshInstance3D" parent="Decor/Torches/Torch_4"]
+position = Vector3(0, -0.35, 0)
+mesh = SubResource("Mesh_torch")
+
+[node name="Flame" type="MeshInstance3D" parent="Decor/Torches/Torch_4"]
+position = Vector3(0, 0.1, 0)
+mesh = SubResource("Mesh_flame")
+
+[node name="Light" type="OmniLight3D" parent="Decor/Torches/Torch_4"]
+position = Vector3(0, 0.28, 0)
+light_color = Color(1, 0.6, 0.26, 1)
+light_energy = 1.7
+omni_range = 7.5
+shadow_enabled = false
+script = ExtResource("3_torch")
+
+[node name="Torch_5" type="Node3D" parent="Decor/Torches"]
+position = Vector3(23.600, 2.35, -2.550)
+
+[node name="Handle" type="MeshInstance3D" parent="Decor/Torches/Torch_5"]
+position = Vector3(0, -0.35, 0)
+mesh = SubResource("Mesh_torch")
+
+[node name="Flame" type="MeshInstance3D" parent="Decor/Torches/Torch_5"]
+position = Vector3(0, 0.1, 0)
+mesh = SubResource("Mesh_flame")
+
+[node name="Light" type="OmniLight3D" parent="Decor/Torches/Torch_5"]
+position = Vector3(0, 0.28, 0)
+light_color = Color(1, 0.6, 0.26, 1)
+light_energy = 1.7
+omni_range = 7.5
+shadow_enabled = false
+script = ExtResource("3_torch")
+
+[node name="Torch_6" type="Node3D" parent="Decor/Torches"]
+position = Vector3(-21.450, 2.35, -11.600)
+
+[node name="Handle" type="MeshInstance3D" parent="Decor/Torches/Torch_6"]
+position = Vector3(0, -0.35, 0)
+mesh = SubResource("Mesh_torch")
+
+[node name="Flame" type="MeshInstance3D" parent="Decor/Torches/Torch_6"]
+position = Vector3(0, 0.1, 0)
+mesh = SubResource("Mesh_flame")
+
+[node name="Light" type="OmniLight3D" parent="Decor/Torches/Torch_6"]
+position = Vector3(0, 0.28, 0)
+light_color = Color(1, 0.6, 0.26, 1)
+light_energy = 1.7
+omni_range = 7.5
+shadow_enabled = false
+script = ExtResource("3_torch")
+
+[node name="Torch_7" type="Node3D" parent="Decor/Torches"]
+position = Vector3(-22.000, 2.35, -22.550)
+
+[node name="Handle" type="MeshInstance3D" parent="Decor/Torches/Torch_7"]
+position = Vector3(0, -0.35, 0)
+mesh = SubResource("Mesh_torch")
+
+[node name="Flame" type="MeshInstance3D" parent="Decor/Torches/Torch_7"]
+position = Vector3(0, 0.1, 0)
+mesh = SubResource("Mesh_flame")
+
+[node name="Light" type="OmniLight3D" parent="Decor/Torches/Torch_7"]
+position = Vector3(0, 0.28, 0)
+light_color = Color(1, 0.6, 0.26, 1)
+light_energy = 1.7
+omni_range = 7.5
+shadow_enabled = false
+script = ExtResource("3_torch")
+
+[node name="Torch_8" type="Node3D" parent="Decor/Torches"]
+position = Vector3(8.880, 2.35, -17.450)
+
+[node name="Handle" type="MeshInstance3D" parent="Decor/Torches/Torch_8"]
+position = Vector3(0, -0.35, 0)
+mesh = SubResource("Mesh_torch")
+
+[node name="Flame" type="MeshInstance3D" parent="Decor/Torches/Torch_8"]
+position = Vector3(0, 0.1, 0)
+mesh = SubResource("Mesh_flame")
+
+[node name="Light" type="OmniLight3D" parent="Decor/Torches/Torch_8"]
+position = Vector3(0, 0.28, 0)
+light_color = Color(1, 0.6, 0.26, 1)
+light_energy = 1.7
+omni_range = 7.5
+shadow_enabled = false
+script = ExtResource("3_torch")
+
+[node name="Torch_9" type="Node3D" parent="Decor/Torches"]
+position = Vector3(3.120, 2.35, 1.450)
+
+[node name="Handle" type="MeshInstance3D" parent="Decor/Torches/Torch_9"]
+position = Vector3(0, -0.35, 0)
+mesh = SubResource("Mesh_torch")
+
+[node name="Flame" type="MeshInstance3D" parent="Decor/Torches/Torch_9"]
+position = Vector3(0, 0.1, 0)
+mesh = SubResource("Mesh_flame")
+
+[node name="Light" type="OmniLight3D" parent="Decor/Torches/Torch_9"]
+position = Vector3(0, 0.28, 0)
+light_color = Color(1, 0.6, 0.26, 1)
+light_energy = 1.7
+omni_range = 7.5
+shadow_enabled = false
+script = ExtResource("3_torch")
+
+[node name="Torch_10" type="Node3D" parent="Decor/Torches"]
+position = Vector3(-26.450, 2.35, -32.400)
+
+[node name="Handle" type="MeshInstance3D" parent="Decor/Torches/Torch_10"]
+position = Vector3(0, -0.35, 0)
+mesh = SubResource("Mesh_torch")
+
+[node name="Flame" type="MeshInstance3D" parent="Decor/Torches/Torch_10"]
+position = Vector3(0, 0.1, 0)
+mesh = SubResource("Mesh_flame")
+
+[node name="Light" type="OmniLight3D" parent="Decor/Torches/Torch_10"]
+position = Vector3(0, 0.28, 0)
+light_color = Color(1, 0.6, 0.26, 1)
+light_energy = 1.7
+omni_range = 7.5
+shadow_enabled = false
+script = ExtResource("3_torch")
+
+[node name="Torch_11" type="Node3D" parent="Decor/Torches"]
+position = Vector3(26.450, 2.35, 34.000)
+
+[node name="Handle" type="MeshInstance3D" parent="Decor/Torches/Torch_11"]
+position = Vector3(0, -0.35, 0)
+mesh = SubResource("Mesh_torch")
+
+[node name="Flame" type="MeshInstance3D" parent="Decor/Torches/Torch_11"]
+position = Vector3(0, 0.1, 0)
+mesh = SubResource("Mesh_flame")
+
+[node name="Light" type="OmniLight3D" parent="Decor/Torches/Torch_11"]
+position = Vector3(0, 0.28, 0)
+light_color = Color(1, 0.6, 0.26, 1)
+light_energy = 1.7
+omni_range = 7.5
+shadow_enabled = false
+script = ExtResource("3_torch")
+
+[node name="EntranceArch" type="Node3D" parent="Decor"]
+position = Vector3(-28.0, 0, -30.0)
+
+[node name="LeftPillar" type="MeshInstance3D" parent="Decor/EntranceArch"]
+position = Vector3(-1.8, 2.2, 0)
+scale = Vector3(0.6, 1.0, 0.7)
+mesh = SubResource("Mesh_unit")
+
+[node name="RightPillar" type="MeshInstance3D" parent="Decor/EntranceArch"]
+position = Vector3(1.8, 2.2, 0)
+scale = Vector3(0.6, 1.0, 0.7)
+mesh = SubResource("Mesh_unit")
+
+[node name="Lintel" type="MeshInstance3D" parent="Decor/EntranceArch"]
+position = Vector3(0, 4.35, 0)
+scale = Vector3(4.2, 0.6, 0.7)
+mesh = SubResource("Mesh_unit")
+
+[node name="Keystone" type="MeshInstance3D" parent="Decor/EntranceArch"]
+position = Vector3(0, 4.15, -0.42)
+scale = Vector3(0.45, 0.6, 0.25)
+mesh = SubResource("Mesh_unit")
+
+[node name="ExitChamber" type="Node3D" parent="Decor"]
+position = Vector3(28.0, 0, 30.0)
+
+[node name="RuneDisc" type="MeshInstance3D" parent="Decor/ExitChamber"]
+position = Vector3(0, 0.02, 4.5)
+mesh = SubResource("Mesh_rune_disc")
+
+[node name="RuneRing" type="MeshInstance3D" parent="Decor/ExitChamber"]
+position = Vector3(0, 0.04, 4.5)
+mesh = SubResource("Mesh_rune_ring")
+
+[node name="ExitLight" type="OmniLight3D" parent="Decor/ExitChamber"]
+position = Vector3(0, 3.2, 4.5)
+light_color = Color(0.55, 1, 0.68, 1)
+light_energy = 3.0
+omni_range = 14.0
+shadow_enabled = false
+
+[node name="AmbientLights" type="Node3D" parent="Decor"]
+
+[node name="Ambient_0" type="OmniLight3D" parent="Decor/AmbientLights"]
+position = Vector3(-28.0, 3.2, -28.0)
+light_color = Color(1.0, 0.7, 0.36, 1)
+light_energy = 1.35
+omni_range = 10.0
+shadow_enabled = false
+
+[node name="Ambient_1" type="OmniLight3D" parent="Decor/AmbientLights"]
+position = Vector3(-20.0, 3.2, -24.0)
+light_color = Color(0.5, 0.62, 0.8, 1)
+light_energy = 0.6
+omni_range = 8.0
+shadow_enabled = false
+
+[node name="Ambient_2" type="OmniLight3D" parent="Decor/AmbientLights"]
+position = Vector3(-16.0, 3.2, 20.0)
+light_color = Color(0.5, 0.62, 0.8, 1)
+light_energy = 0.6
+omni_range = 8.0
+shadow_enabled = false
+
+[node name="Ambient_3" type="OmniLight3D" parent="Decor/AmbientLights"]
+position = Vector3(-8.0, 3.2, -20.0)
+light_color = Color(0.5, 0.62, 0.8, 1)
+light_energy = 0.6
+omni_range = 8.0
+shadow_enabled = false
+
+[node name="Ambient_4" type="OmniLight3D" parent="Decor/AmbientLights"]
+position = Vector3(-4.0, 3.2, -8.0)
+light_color = Color(0.5, 0.62, 0.8, 1)
+light_energy = 0.6
+omni_range = 8.0
+shadow_enabled = false
+
+[node name="Ambient_5" type="OmniLight3D" parent="Decor/AmbientLights"]
+position = Vector3(0.0, 3.2, 12.0)
+light_color = Color(0.5, 0.62, 0.8, 1)
+light_energy = 0.6
+omni_range = 8.0
+shadow_enabled = false
+
+[node name="Ambient_6" type="OmniLight3D" parent="Decor/AmbientLights"]
+position = Vector3(4.0, 3.2, 28.0)
+light_color = Color(0.6, 0.85, 0.7, 1)
+light_energy = 0.9
+omni_range = 11.0
+shadow_enabled = false
+
+[node name="Ambient_7" type="OmniLight3D" parent="Decor/AmbientLights"]
+position = Vector3(12.0, 3.2, 16.0)
+light_color = Color(0.5, 0.62, 0.8, 1)
+light_energy = 0.6
+omni_range = 8.0
+shadow_enabled = false
+
+[node name="Ambient_8" type="OmniLight3D" parent="Decor/AmbientLights"]
+position = Vector3(16.0, 3.2, 4.0)
+light_color = Color(0.5, 0.62, 0.8, 1)
+light_energy = 0.6
+omni_range = 8.0
+shadow_enabled = false
+
+[node name="Ambient_9" type="OmniLight3D" parent="Decor/AmbientLights"]
+position = Vector3(16.0, 3.2, 20.0)
+light_color = Color(0.5, 0.62, 0.8, 1)
+light_energy = 0.6
+omni_range = 8.0
+shadow_enabled = false
+
+[node name="Ambient_10" type="OmniLight3D" parent="Decor/AmbientLights"]
+position = Vector3(20.0, 3.2, 24.0)
+light_color = Color(0.5, 0.62, 0.8, 1)
+light_energy = 0.6
+omni_range = 8.0
+shadow_enabled = false
+
+[node name="Ambient_11" type="OmniLight3D" parent="Decor/AmbientLights"]
+position = Vector3(24.0, 3.2, 28.0)
+light_color = Color(0.5, 0.62, 0.8, 1)
+light_energy = 0.6
+omni_range = 8.0
+shadow_enabled = false
+
+[node name="Ambient_12" type="OmniLight3D" parent="Decor/AmbientLights"]
+position = Vector3(28.0, 3.2, 8.0)
+light_color = Color(0.5, 0.62, 0.8, 1)
+light_energy = 0.6
+omni_range = 8.0
+shadow_enabled = false
+
+[node name="Ambient_13" type="OmniLight3D" parent="Decor/AmbientLights"]
+position = Vector3(28.0, 3.2, 28.0)
+light_color = Color(0.6, 0.85, 0.7, 1)
+light_energy = 0.9
+omni_range = 11.0
+shadow_enabled = false
+
+[node name="Braziers" type="Node3D" parent="Decor"]
+
+[node name="Brazier_0" type="Node3D" parent="Decor/Braziers"]
+position = Vector3(-26.900, 0, -23.100)
+
+[node name="Base" type="MeshInstance3D" parent="Decor/Braziers/Brazier_0"]
+position = Vector3(0, 0.1, 0)
+mesh = SubResource("Mesh_brazier_base")
+
+[node name="Bowl" type="MeshInstance3D" parent="Decor/Braziers/Brazier_0"]
+position = Vector3(0, 0.3, 0)
+mesh = SubResource("Mesh_brazier_bowl")
+
+[node name="Flame" type="MeshInstance3D" parent="Decor/Braziers/Brazier_0"]
+position = Vector3(0, 0.58, 0)
+scale = Vector3(1.3, 1.3, 1.3)
+mesh = SubResource("Mesh_flame")
+
+[node name="Light" type="OmniLight3D" parent="Decor/Braziers/Brazier_0"]
+position = Vector3(0, 0.75, 0)
+light_color = Color(1, 0.62, 0.28, 1)
+light_energy = 1.7
+omni_range = 7.0
+shadow_enabled = false
+script = ExtResource("3_torch")
+
+[node name="Brazier_1" type="Node3D" parent="Decor/Braziers"]
+position = Vector3(-17.100, 0, -24.900)
+
+[node name="Base" type="MeshInstance3D" parent="Decor/Braziers/Brazier_1"]
+position = Vector3(0, 0.1, 0)
+mesh = SubResource("Mesh_brazier_base")
+
+[node name="Bowl" type="MeshInstance3D" parent="Decor/Braziers/Brazier_1"]
+position = Vector3(0, 0.3, 0)
+mesh = SubResource("Mesh_brazier_bowl")
+
+[node name="Flame" type="MeshInstance3D" parent="Decor/Braziers/Brazier_1"]
+position = Vector3(0, 0.58, 0)
+scale = Vector3(1.3, 1.3, 1.3)
+mesh = SubResource("Mesh_flame")
+
+[node name="Light" type="OmniLight3D" parent="Decor/Braziers/Brazier_1"]
+position = Vector3(0, 0.75, 0)
+light_color = Color(1, 0.62, 0.28, 1)
+light_energy = 1.7
+omni_range = 7.0
+shadow_enabled = false
+script = ExtResource("3_torch")
+
+[node name="Brazier_2" type="Node3D" parent="Decor/Braziers"]
+position = Vector3(-10.900, 0, -16.900)
+
+[node name="Base" type="MeshInstance3D" parent="Decor/Braziers/Brazier_2"]
+position = Vector3(0, 0.1, 0)
+mesh = SubResource("Mesh_brazier_base")
+
+[node name="Bowl" type="MeshInstance3D" parent="Decor/Braziers/Brazier_2"]
+position = Vector3(0, 0.3, 0)
+mesh = SubResource("Mesh_brazier_bowl")
+
+[node name="Flame" type="MeshInstance3D" parent="Decor/Braziers/Brazier_2"]
+position = Vector3(0, 0.58, 0)
+scale = Vector3(1.3, 1.3, 1.3)
+mesh = SubResource("Mesh_flame")
+
+[node name="Light" type="OmniLight3D" parent="Decor/Braziers/Brazier_2"]
+position = Vector3(0, 0.75, 0)
+light_color = Color(1, 0.62, 0.28, 1)
+light_energy = 1.7
+omni_range = 7.0
+shadow_enabled = false
+script = ExtResource("3_torch")
+
+[node name="Brazier_3" type="Node3D" parent="Decor/Braziers"]
+position = Vector3(-5.100, 0, 4.900)
+
+[node name="Base" type="MeshInstance3D" parent="Decor/Braziers/Brazier_3"]
+position = Vector3(0, 0.1, 0)
+mesh = SubResource("Mesh_brazier_base")
+
+[node name="Bowl" type="MeshInstance3D" parent="Decor/Braziers/Brazier_3"]
+position = Vector3(0, 0.3, 0)
+mesh = SubResource("Mesh_brazier_bowl")
+
+[node name="Flame" type="MeshInstance3D" parent="Decor/Braziers/Brazier_3"]
+position = Vector3(0, 0.58, 0)
+scale = Vector3(1.3, 1.3, 1.3)
+mesh = SubResource("Mesh_flame")
+
+[node name="Light" type="OmniLight3D" parent="Decor/Braziers/Brazier_3"]
+position = Vector3(0, 0.75, 0)
+light_color = Color(1, 0.62, 0.28, 1)
+light_energy = 1.7
+omni_range = 7.0
+shadow_enabled = false
+script = ExtResource("3_torch")
+
+[node name="Brazier_4" type="Node3D" parent="Decor/Braziers"]
+position = Vector3(21.100, 0, 27.100)
+
+[node name="Base" type="MeshInstance3D" parent="Decor/Braziers/Brazier_4"]
+position = Vector3(0, 0.1, 0)
+mesh = SubResource("Mesh_brazier_base")
+
+[node name="Bowl" type="MeshInstance3D" parent="Decor/Braziers/Brazier_4"]
+position = Vector3(0, 0.3, 0)
+mesh = SubResource("Mesh_brazier_bowl")
+
+[node name="Flame" type="MeshInstance3D" parent="Decor/Braziers/Brazier_4"]
+position = Vector3(0, 0.58, 0)
+scale = Vector3(1.3, 1.3, 1.3)
+mesh = SubResource("Mesh_flame")
+
+[node name="Light" type="OmniLight3D" parent="Decor/Braziers/Brazier_4"]
+position = Vector3(0, 0.75, 0)
+light_color = Color(1, 0.62, 0.28, 1)
+light_energy = 1.7
+omni_range = 7.0
+shadow_enabled = false
+script = ExtResource("3_torch")
