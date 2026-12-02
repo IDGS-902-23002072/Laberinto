@@ -41,7 +41,7 @@ var stamina := MAX_STAMINA
 var stamina_exhausted := false
 var guardian_alert := false
 
-var game_mode := MODE_GUARDIAN
+var game_mode := MODE_CLASSIC
 var mouse_sensitivity := 0.35
 var master_volume := 0.8
 var graphics_quality := 2
@@ -172,7 +172,7 @@ func load_settings() -> void:
 	graphics_quality = int(cfg.get_value("video", "graphics_quality", graphics_quality))
 	game_mode = str(cfg.get_value("game", "mode", game_mode))
 	if game_mode != MODE_CLASSIC and game_mode != MODE_GUARDIAN:
-		game_mode = MODE_GUARDIAN
+		game_mode = MODE_CLASSIC
 
 
 func apply_audio() -> void:

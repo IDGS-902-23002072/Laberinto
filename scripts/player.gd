@@ -112,11 +112,11 @@ func take_damage(source: String = "", from: Vector3 = Vector3.ZERO) -> void:
 	damaged.emit()
 	noise_emitted.emit(DAMAGE_NOISE_RADIUS)
 	GameState.lose_life()
-	if source == "guardian" and from != Vector3.ZERO:
+	if (source == "guardian" or source == "apparition") and from != Vector3.ZERO:
 		var push := global_position - from
 		push.y = 0.0
 		if push.length_squared() > 0.001:
-			velocity += push.normalized() * 5.0
+			velocity += push.normalized() * (6.0 if source == "apparition" else 5.0)
 	if camera_rig != null and camera_rig.has_method("add_shake"):
 		camera_rig.add_shake(0.35)
 

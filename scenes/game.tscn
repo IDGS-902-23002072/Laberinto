@@ -16,6 +16,10 @@
 [ext_resource type="PackedScene" path="res://scenes/guardian.tscn" id="14_guardian"]
 [ext_resource type="PackedScene" path="res://scenes/sanctuary.tscn" id="15_sanctuary"]
 [ext_resource type="NavigationMesh" path="res://navigation/maze_nav.tres" id="16_nav"]
+[ext_resource type="PackedScene" path="res://scenes/traps/timed_spikes.tscn" id="17_timed_spikes"]
+[ext_resource type="PackedScene" path="res://scenes/traps/swinging_blade.tscn" id="18_swinging_blade"]
+[ext_resource type="PackedScene" path="res://scenes/traps/pulse_beam.tscn" id="19_pulse_beam"]
+[ext_resource type="PackedScene" path="res://scenes/haunt/haunt_manager.tscn" id="20_haunt_manager"]
 
 [sub_resource type="ProceduralSkyMaterial" id="SkyMat"]
 sky_top_color = Color(0.035, 0.055, 0.09, 1)
@@ -157,25 +161,74 @@ position = Vector3(4.000, 1.25, 28.000)
 [node name="Hazards" type="Node3D" parent="."]
 
 [node name="Hazard_0" parent="Hazards" instance=ExtResource("8_hazard")]
-position = Vector3(4.000, 0, 4.000)
-
-[node name="Hazard_1" parent="Hazards" instance=ExtResource("8_hazard")]
-position = Vector3(16.000, 0, -24.000)
-
-[node name="Hazard_2" parent="Hazards" instance=ExtResource("8_hazard")]
 position = Vector3(-16.000, 0, 8.000)
 
-[node name="Hazard_3" parent="Hazards" instance=ExtResource("8_hazard")]
-position = Vector3(16.000, 0, 24.000)
-
-[node name="Hazard_4" parent="Hazards" instance=ExtResource("8_hazard")]
+[node name="Hazard_1" parent="Hazards" instance=ExtResource("8_hazard")]
 position = Vector3(-24.000, 0, 16.000)
 
-[node name="Hazard_5" parent="Hazards" instance=ExtResource("8_hazard")]
+[node name="Hazard_2" parent="Hazards" instance=ExtResource("8_hazard")]
 position = Vector3(28.000, 0, -20.000)
 
-[node name="Hazard_6" parent="Hazards" instance=ExtResource("8_hazard")]
+[node name="Hazard_3" parent="Hazards" instance=ExtResource("8_hazard")]
 position = Vector3(-4.000, 0, 20.000)
+
+[node name="Traps" type="Node3D" parent="."]
+
+[node name="TimedSpikes_0" parent="Traps" instance=ExtResource("17_timed_spikes")]
+position = Vector3(4.000, 0, 4.000)
+trap_label = "Pinchos pulsantes"
+phase = 0.0
+
+[node name="TimedSpikes_1" parent="Traps" instance=ExtResource("17_timed_spikes")]
+position = Vector3(-8.000, 0, -12.000)
+trap_label = "Pinchos pulsantes"
+phase = 1.2
+
+[node name="TimedSpikes_2" parent="Traps" instance=ExtResource("17_timed_spikes")]
+position = Vector3(16.000, 0, 24.000)
+trap_label = "Pinchos pulsantes"
+phase = 2.4
+
+[node name="SwingingBlade_0" parent="Traps" instance=ExtResource("18_swinging_blade")]
+position = Vector3(-4.000, 0, 0.000)
+rotation = Vector3(0, 0, 0)
+trap_label = "Cuchillo oscilante"
+phase = 0.0
+
+[node name="SwingingBlade_1" parent="Traps" instance=ExtResource("18_swinging_blade")]
+position = Vector3(20.000, 0, 4.000)
+rotation = Vector3(0, 0, 0)
+trap_label = "Cuchillo oscilante"
+phase = 0.7
+
+[node name="SwingingBlade_2" parent="Traps" instance=ExtResource("18_swinging_blade")]
+position = Vector3(20.000, 0, 0.000)
+rotation = Vector3(0, -1.5707963, 0)
+trap_label = "Cuchillo oscilante"
+phase = 1.4
+
+[node name="PulseBeam_0" parent="Traps" instance=ExtResource("19_pulse_beam")]
+position = Vector3(0.000, 0, 12.000)
+rotation = Vector3(0, 1.5707963, 0)
+trap_label = "Rayo centinela"
+beam_length = 8.0
+phase = 0.0
+
+[node name="PulseBeam_1" parent="Traps" instance=ExtResource("19_pulse_beam")]
+position = Vector3(12.000, 0, 16.000)
+rotation = Vector3(0, -1.5707963, 0)
+trap_label = "Rayo centinela"
+beam_length = 8.0
+phase = 1.6
+
+[node name="PulseBeam_2" parent="Traps" instance=ExtResource("19_pulse_beam")]
+position = Vector3(24.000, 0, 12.000)
+rotation = Vector3(0, 0, 0)
+trap_label = "Rayo centinela"
+beam_length = 6.0
+phase = 3.2
+
+[node name="HauntManager" parent="." instance=ExtResource("20_haunt_manager")]
 
 [node name="PatrolPoints" type="Node3D" parent="."]
 

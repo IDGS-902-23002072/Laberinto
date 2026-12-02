@@ -12,6 +12,8 @@ func _ready() -> void:
 func _run() -> void:
 	await _test_survival_state()
 	await _test_gameplay()
+	await _test_traps()
+	await _test_haunt()
 	await _test_menu()
 	await _test_timeout()
 	await _test_guardian_mode()
@@ -140,6 +142,97 @@ func _test_gameplay() -> void:
 	_check(not game_over.visible, "La pantalla de derrota aparece en la victoria")
 	_check(GameState.score >= 410, "La puntuación final no incluye la salida")
 
+	game.queue_free()
+	await get_tree().process_frame
+	await get_tree().process_frame
+
+
+func _test_traps() -> void:
+	GameState.game_mode = GameState.MODE_CLASSIC
+	GameState.reset_run()
+	var game: Node = await _new_game()
+	_check(game.get_node_or_null("Guardian") == null, "El modo Clásico no debe crear al Guardián")
+
+	var traps: Node = game.get_node("Traps")
+	_check(traps != null, "No existe el contenedor de trampas dinámicas")
+	_check(traps.get_child_count() == 9, "Deben existir 9 trampas dinámicas")
+	var timed: Node = traps.get_node("TimedSpikes_0")
+	var blade: Node = traps.get_node("SwingingBlade_0")
+	var beam: Node = traps.get_node("PulseBeam_0")
+	_check(str(timed.get("trap_label")) == "Pinchos pulsantes", "Etiqueta de pinchos incorrecta")
+	_check(str(blade.get("trap_label")) == "Cuchillo oscilante", "Etiqueta de cuchillo incorrecta")
+	_check(str(beam.get("trap_label")) == "Rayo centinela", "Etiqueta de rayo incorrecta")
+	_check(timed.has_signal("trap_hit"), "Los pinchos no emiten trap_hit")
+	_check(blade.has_signal("trap_hit"), "El cuchillo no emite trap_hit")
+	_check(beam.has_signal("trap_hit"), "El rayo no emite trap_hit")
+
+	var warn_time := float(timed.get("warning_duration"))
+	var active_time := float(timed.get("active_duration"))
+	timed.set("phase", 0.0)
+	timed.set("_time", warn_time + 0.1)
+	timed.call("_tick", 0.0)
+	_check(bool(timed.call("is_active")), "Los pinchos no se activan después del aviso")
+	timed.set("_time", warn_time + active_time + 0.1)
+	timed.call("_tick", 0.0)
+	_check(not bool(timed.call("is_active")), "Los pinchos no se retraen")
+
+	var beam_warn := float(beam.get("warning_duration"))
+	beam.set("phase", 0.0)
+	beam.set("_time", beam_warn + 0.1)
+	beam.call("_tick", 0.0)
+	_check(bool(beam.call("is_active")), "El rayo no dispara después de la telegrafía")
+
+	var lives_before := GameState.lives
+	var received: Array = []
+	beam.connect("trap_hit", func(_trap): received.append(true))
+	beam.trigger_damage(game.get_node("Player"))
+	_check(GameState.lives == lives_before - 1, "El rayo activo no quita una vida")
+	_check(received.size() == 1, "trap_hit no se emite al recibir daño")
+
+	var blade_speed := float(blade.get("swing_speed"))
+	blade.set("phase", 0.0)
+	blade.set("_time", 0.0)
+	blade.call("_tick", 0.0)
+	_check(bool(blade.call("is_active")), "El cuchillo no es peligroso en el centro del arco")
+	blade.set("_time", PI / (2.0 * blade_speed))
+	blade.call("_tick", 0.0)
+	_check(not bool(blade.call("is_active")), "El cuchillo debería estar fuera de la zona peligrosa en el extremo")
+
+	game.queue_free()
+	await get_tree().process_frame
+	await get_tree().process_frame
+
+
+func _test_haunt() -> void:
+	GameState.game_mode = GameState.MODE_CLASSIC
+	GameState.reset_run()
+	var game: Node = await _new_game()
+	var manager: Node = game.get_node("HauntManager")
+	var hud: CanvasLayer = game.get_node("HUD")
+	_check(manager != null, "No existe el gestor de eventos sobrenaturales")
+	_check(manager.has_method("setup"), "El gestor de eventos no está configurado")
+
+	manager.call("_apply_darkness", 1.0)
+	await get_tree().process_frame
+	_check(hud.get_node("%DarkOverlay").color.a > 0.5, "El apagón no oscurece la pantalla")
+	var torch_light: Light3D = game.get_node("Navigation/Maze/Decor/Torches/Torch_0/Light")
+	_check(torch_light.light_energy < 0.5, "Las antorchas no se apagan")
+	manager.call("finish")
+	await get_tree().process_frame
+	_check(is_equal_approx(hud.get_node("%DarkOverlay").color.a, 0.0), "La luz no vuelve tras el evento")
+
+	manager.call("trigger_blackout")
+	_check(int(manager.get("_state")) == 1, "trigger_blackout no inicia el aviso")
+	manager.call("trigger_apparition")
+	await get_tree().process_frame
+	var ghosts := get_tree().get_nodes_in_group("apparition")
+	_check(ghosts.size() == 1, "No aparece la sombra")
+	var lives_before := GameState.lives
+	ghosts[0].call("scare")
+	_check(GameState.lives == lives_before - 1, "La sombra no quita una vida al alcanzarte")
+
+	manager.call("finish")
+	await get_tree().process_frame
 	game.queue_free()
 	await get_tree().process_frame
 	await get_tree().process_frame

@@ -14,6 +14,7 @@ extends Node3D
 @onready var navigation: NavigationRegion3D = $Navigation
 @onready var guardian: CharacterBody3D = $Guardian
 @onready var sanctuaries: Node3D = $Sanctuaries
+@onready var haunt_manager: Node = $HauntManager
 
 var _heartbeat_timer := 0.0
 
@@ -25,6 +26,7 @@ func _ready() -> void:
 	player.camera_rig = camera_rig
 	camera_rig.target = player
 	camera_rig.snap_to_target()
+	haunt_manager.call("setup", player, hud, camera_rig, $Navigation/Maze, world_environment)
 
 	player.damaged.connect(_on_player_damaged)
 	player.jumped.connect(_on_player_jumped)
@@ -42,13 +44,16 @@ func _ready() -> void:
 
 	GameState.run_ended.connect(_on_run_ended)
 	GameState.key_changed.connect(_on_key_changed)
+	for trap in get_tree().get_nodes_in_group("traps"):
+		if trap.has_signal("trap_hit"):
+			trap.connect("trap_hit", Callable(self, "_on_trap_hit"))
 
 	_apply_graphics_settings()
 	_setup_survival_mode()
-	hud.set_objective("Encuentra la llave y escapa del laberinto")
+	hud.set_objective("Encuentra la llave, esquiva las trampas y escapa")
 	if GameState.is_guardian_mode():
 		hud.set_objective("Encuentra la llave, evita al Guardián y escapa")
-	hud.show_message("Alex despierta atrapado en las ruinas... encuentra la llave para escapar.", Color(0.95, 0.86, 0.62))
+	hud.show_message("Alex despierta atrapado: pinchos, cuchillos y rayos vigilan las ruinas. Las luces fallan... busca la llave.", Color(0.95, 0.86, 0.62))
 	Sfx.play("start")
 
 
@@ -113,6 +118,13 @@ func _on_player_damaged() -> void:
 	Sfx.play("damage")
 
 
+func _on_trap_hit(trap: Node) -> void:
+	var label := "una trampa"
+	if trap != null:
+		label = str(trap.get("trap_label"))
+	hud.show_message("¡%s te ha alcanzado!" % label, Color(1.0, 0.42, 0.3))
+
+
 func _on_player_jumped() -> void:
 	pass
 
@@ -137,6 +149,8 @@ func _on_run_ended(won: bool, reason: String) -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	hud.hide_prompt()
 	hud.set_danger(0.0)
+	hud.set_darkness(0.0)
+	haunt_manager.call("finish")
 	get_tree().paused = false
 	if won:
 		Sfx.play("victory")

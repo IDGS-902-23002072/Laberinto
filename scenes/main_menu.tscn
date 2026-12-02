@@ -280,7 +280,7 @@ grow_vertical = 0
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.45, 0.43, 0.38, 1)
 theme_override_font_sizes/font_size = 12
-text = "v1.1"
+text = "v1.4"
 horizontal_alignment = 2
 
 [node name="InstructionsPanel" type="Panel" parent="."]
@@ -323,7 +323,7 @@ layout_mode = 2
 custom_minimum_size = Vector2(0, 96)
 theme_override_colors/font_color = Color(0.9, 0.87, 0.78, 1)
 theme_override_font_sizes/font_size = 17
-text = "Alex ha quedado atrapado en un antiguo laberinto. Explora sus pasillos, recoge monedas y cristales, encuentra la llave y cruza la puerta de salida antes de que se agote el tiempo. Evita las trampas de pinchos: cada golpe te quita una vida.\n\nEn Ruinas Vivas un Guardián patrulla las ruinas: correr hace ruido y gasta aguante, y los braseros azules te devuelven una vida una sola vez. El modo Clásico no tiene Guardián ni aguante."
+text = "Alex ha quedado atrapado en un antiguo laberinto. Recoge monedas y cristales, encuentra la llave y cruza la puerta antes de que se agote el tiempo. Los pinchos pulsantes avisan antes de saltar, los cuchillos oscilan y los rayos centinela telegrafían su descarga. De vez en cuando las antorchas se apagan y una sombra helada te persigue: corre o muere.\n\nEn Ruinas Vivas un Guardián patrulla las ruinas: correr hace ruido y gasta aguante, y los braseros azules te devuelven una vida una sola vez. El modo Clásico no tiene Guardián ni aguante."
 autowrap_mode = 3
 
 [node name="ControlsText" type="Label" parent="InstructionsPanel/VBox"]
@@ -465,7 +465,7 @@ text = "Modo de juego"
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 42)
 layout_mode = 2
-text = "Ruinas Vivas (supervivencia)"
+text = "Clásico (sin Guardián)"
 
 [node name="Spacer" type="Control" parent="OptionsPanel/VBox"]
 custom_minimum_size = Vector2(0, 12)

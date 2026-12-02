@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/haunt_manager.gd" id="1_haunt_manager"]
+
+[node name="HauntManager" type="Node"]
+script = ExtResource("1_haunt_manager")

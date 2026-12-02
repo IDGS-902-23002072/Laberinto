@@ -10,6 +10,7 @@ extends CanvasLayer
 @onready var objective_label: Label = %ObjectiveLabel
 @onready var message_label: Label = %MessageLabel
 @onready var prompt_label: Label = %PromptLabel
+@onready var dark_overlay: ColorRect = %DarkOverlay
 @onready var damage_overlay: ColorRect = %DamageOverlay
 @onready var lives_display: Control = %LivesDisplay
 @onready var survival_panel: Panel = %SurvivalPanel
@@ -34,6 +35,7 @@ func _ready() -> void:
 
 	message_label.modulate.a = 0.0
 	prompt_label.visible = false
+	dark_overlay.color.a = 0.0
 	damage_overlay.color.a = 0.0
 
 	_on_score_changed(GameState.score)
@@ -104,12 +106,26 @@ func hide_prompt() -> void:
 	prompt_label.visible = false
 
 
+func set_darkness(level: float) -> void:
+	dark_overlay.color.a = clampf(level, 0.0, 1.0) * 0.72
+
+
 func flash_damage() -> void:
+	damage_overlay.color = Color(0.7, 0.05, 0.05, 1.0)
 	damage_overlay.color.a = 0.38
 	if _damage_tween != null and _damage_tween.is_valid():
 		_damage_tween.kill()
 	_damage_tween = create_tween()
 	_damage_tween.tween_property(damage_overlay, "color:a", 0.0, 0.7)
+
+
+func flash_haunt() -> void:
+	damage_overlay.color = Color(0.78, 0.9, 1.0, 1.0)
+	damage_overlay.color.a = 0.85
+	if _damage_tween != null and _damage_tween.is_valid():
+		_damage_tween.kill()
+	_damage_tween = create_tween()
+	_damage_tween.tween_property(damage_overlay, "color:a", 0.0, 0.55)
 
 
 func set_survival_ui_visible(value: bool) -> void:

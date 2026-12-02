@@ -46,6 +46,14 @@ func _ready() -> void:
 	_streams["guard_growl"] = _make([[98.0, 0.25], [110.0, 0.3]], 0.45, 2)
 	_streams["guard_step"] = _make([[82.41, 0.05]], 0.25, 2)
 	_streams["sanctuary"] = _make([[523.25, 0.1], [659.25, 0.1], [783.99, 0.2]], 0.4, 0)
+	_streams["trap_warn"] = _make([[659.25, 0.06], [880.0, 0.08]], 0.32, 1)
+	_streams["trap_spike"] = _make([[2093.0, 0.05], [1568.0, 0.09]], 0.38, 0)
+	_streams["trap_blade"] = _make([[392.0, 0.12], [261.63, 0.14]], 0.35, 2)
+	_streams["trap_beam"] = _make([[1318.51, 0.06], [2093.0, 0.07], [1046.5, 0.12]], 0.4, 1)
+	_streams["haunt_flicker"] = _make([[110.0, 0.05], [82.41, 0.07], [110.0, 0.04]], 0.3, 1)
+	_streams["haunt_whisper"] = _make([[329.63, 0.12], [261.63, 0.18], [220.0, 0.2]], 0.28, 2)
+	_streams["haunt_scream"] = _make([[880.0, 0.08], [1318.51, 0.1], [1760.0, 0.14], [1046.5, 0.28]], 0.5, 1)
+	_streams["haunt_laugh"] = _make([[196.0, 0.1], [220.0, 0.08], [174.61, 0.16]], 0.3, 2)
 
 
 func play(sound_name: String, pitch: float = 1.0) -> void:

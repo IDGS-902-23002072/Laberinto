@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/swinging_blade.gd" id="1_swinging_blade"]
+
+[node name="SwingingBlade" type="Area3D"]
+collision_layer = 0
+collision_mask = 2
+monitoring = true
+script = ExtResource("1_swinging_blade")
