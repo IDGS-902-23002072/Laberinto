@@ -1,38 +1,33 @@
 extends Node
+## Autotest headless del rediseño: comprueba estado global, efectos, audio,
+## entradas, escenas, HUD, cámara, orbes, fantasmas, llave y eventos.
 
 var _failures: Array[String] = []
 var _checks := 0
 
 
 func _ready() -> void:
-	GameState.game_mode = GameState.MODE_CLASSIC
 	await _run()
-
-
-func _run() -> void:
-	await _test_survival_state()
-	await _test_gameplay()
-	await _test_traps()
-	await _test_haunt()
-	await _test_menu()
-	await _test_timeout()
-	await _test_guardian_mode()
-	for i in 30:
-		await get_tree().process_frame
 	print("SELFTEST: %d comprobaciones, %d fallos" % [_checks, _failures.size()])
 	for failure in _failures:
 		print("FALLO: ", failure)
+	# Detener el audio antes de salir evita reproducciones pendientes al cerrar.
+	Sfx.shutdown()
+	Music.shutdown()
+	for i in 20:
+		await get_tree().process_frame
 	get_tree().quit(0 if _failures.is_empty() else 1)
 
 
-func _first_physical_key(action: String) -> Key:
-	var events := InputMap.action_get_events(action)
-	if events.is_empty():
-		return KEY_NONE
-	var event := events[0]
-	if event is InputEventKey:
-		return event.physical_keycode
-	return KEY_NONE
+func _run() -> void:
+	await _test_state()
+	await _test_effects()
+	await _test_audio()
+	await _test_input()
+	await _test_menu()
+	await _test_game_scene()
+	for i in 12:
+		await get_tree().process_frame
 
 
 func _check(condition: bool, message: String) -> void:
@@ -41,254 +36,393 @@ func _check(condition: bool, message: String) -> void:
 		_failures.append(message)
 
 
-func _new_game() -> Node:
-	var game: Node = load("res://scenes/game.tscn").instantiate()
-	add_child(game)
-	for i in 8:
-		await get_tree().physics_frame
-	return game
+func _test_state() -> void:
+	GameState.reset_run()
+	_check(GameState.STARTING_TIME == 420.0, "El tiempo inicial no es 420 s")
+	_check(GameState.ORBS_TOTAL == 150, "El total de orbes no es 150")
+	_check(GameState.KEY_ORB_REQUIRED == 40, "La llave no se desbloquea a los 40 orbes")
+	_check(GameState.MAX_STAMINA == 100.0, "La energía máxima no es 100")
+	_check(GameState.POWER_DURATION == 8.0, "El poder no dura 8 s")
+	_check(not GameState.has_key and not GameState.key_available, "La partida empieza con llave")
 
+	GameState.orbs = 39
+	GameState.key_available = false
+	GameState.add_orb()
+	_check(GameState.orbs == 40, "El orbe 40 no incrementa el contador")
+	_check(GameState.key_available, "La llave no se activa al llegar a 40 orbes")
 
-func _test_survival_state() -> void:
-	_check(GameState.MAX_STAMINA == 100.0, "El aguante máximo no está configurado")
-	GameState.set_stamina(40.0)
-	_check(is_equal_approx(GameState.stamina, 40.0), "El aguante no se actualiza")
-	GameState.set_stamina(0.0, true)
-	_check(GameState.stamina_exhausted, "El agotamiento no se activa")
-	GameState.set_stamina(GameState.MAX_STAMINA, false)
-	_check(not GameState.stamina_exhausted, "El agotamiento no se cura")
-	GameState.set_guardian_alert(true)
-	_check(GameState.guardian_alert, "La alerta del Guardián no se activa")
-	GameState.set_guardian_alert(false)
-
-
-func _test_gameplay() -> void:
-	_check(InputMap.has_action("move_forward"), "Falta la acción move_forward")
-	_check(InputMap.has_action("run"), "Falta la acción run")
-	_check(InputMap.has_action("jump"), "Falta la acción jump")
-	_check(InputMap.has_action("interact"), "Falta la acción interact")
-	_check(InputMap.has_action("pause"), "Falta la acción pause")
-	_check(_first_physical_key("move_forward") == KEY_W, "W no está asignada a move_forward")
-	_check(_first_physical_key("run") == KEY_SHIFT, "Shift no está asignado a run")
-	_check(_first_physical_key("jump") == KEY_SPACE, "Espacio no está asignado a jump")
-	_check(_first_physical_key("interact") == KEY_E, "E no está asignada a interact")
-	_check(_first_physical_key("pause") == KEY_ESCAPE, "Esc no está asignado a pause")
-
-	var game: Node = await _new_game()
-	var player: CharacterBody3D = game.get_node("Player")
-	var door: Node3D = game.get_node("ExitDoor")
-	var hud: CanvasLayer = game.get_node("HUD")
-	var pause_menu: CanvasLayer = game.get_node("PauseMenu")
-	var victory: CanvasLayer = game.get_node("Victory")
-	var game_over: CanvasLayer = game.get_node("GameOver")
-	var camera: Camera3D = game.get_node("CameraRig/SpringArm3D/Camera3D")
-
-	_check(camera.current, "La cámara no está activa")
-	_check(camera.global_position.distance_to(player.global_position) > 2.0, "La cámara no está en tercera persona")
-	_check(hud.get_node("%LivesDisplay") != null, "No existe el indicador de vidas")
-
-	var start_position := player.global_position
-	Input.action_press("move_forward")
-	for i in 24:
-		await get_tree().physics_frame
-	Input.action_release("move_forward")
-	_check(player.global_position.distance_to(start_position) > 0.5, "El jugador no se mueve hacia adelante")
-
-	var coin := game.get_node("Collectibles/Coin_0")
-	coin._collect()
-	await get_tree().process_frame
-	_check(GameState.coins == 1, "La moneda no incrementa el contador")
-	_check(GameState.score == 10, "La moneda no suma 10 puntos")
-
-	var crystal := game.get_node("Collectibles/Crystal_0")
-	crystal._collect()
-	await get_tree().process_frame
+	var score_before := GameState.score
+	GameState.add_crystal()
 	_check(GameState.crystals == 1, "El cristal no incrementa el contador")
-	_check(GameState.score == 60, "El cristal no suma 50 puntos")
+	_check(GameState.score == score_before + GameState.SCORE_CRYSTAL, "El cristal no suma puntos")
 
-	# Puerta bloqueada sin llave
-	door._try_open()
-	await get_tree().process_frame
-	_check(not door.is_open, "La puerta se abrió sin llave")
+	var ghosts_before := GameState.ghosts_eaten
+	var ghost_score_before := GameState.score
+	GameState.add_ghost_score()
+	_check(GameState.ghosts_eaten == ghosts_before + 1, "El fantasma comido no suma estadística")
+	_check(GameState.score == ghost_score_before + GameState.SCORE_GHOST, "El fantasma no suma puntos")
 
-	var key := game.get_node("Collectibles/Key")
-	key._on_body_entered(player)
-	await get_tree().process_frame
-	_check(GameState.has_key, "La llave no se recoge")
-	_check(GameState.score == 160, "La llave no suma 100 puntos")
+	GameState.give_key()
+	_check(GameState.has_key, "La llave no se entrega")
 
-	# Daño e invulnerabilidad
-	var lives_before := GameState.lives
-	player.take_damage()
-	player.take_damage()
-	await get_tree().process_frame
-	_check(GameState.lives == lives_before - 1, "El daño no descuenta exactamente una vida")
-
-	# Pausa
-	game._pause_game()
-	_check(get_tree().paused, "El árbol no se pausa")
-	_check(pause_menu.visible, "El menú de pausa no se muestra")
-	game._resume_game()
-	_check(not get_tree().paused, "El juego no se reanuda")
-
-	# Abrir puerta y ganar
-	door._try_open()
-	await get_tree().process_frame
-	_check(door.is_open, "La puerta no se abre con la llave")
-	door._on_exit_body_entered(player)
-	await get_tree().process_frame
-	_check(not GameState.running, "La partida no termina al cruzar la puerta")
-	_check(victory.visible, "La pantalla de victoria no se muestra")
-	_check(not game_over.visible, "La pantalla de derrota aparece en la victoria")
-	_check(GameState.score >= 410, "La puntuación final no incluye la salida")
-
-	game.queue_free()
-	await get_tree().process_frame
-	await get_tree().process_frame
+	var lives := GameState.lives
+	GameState.drain_stamina(40.0)
+	_check(GameState.stamina < GameState.MAX_STAMINA, "La energía no se drena")
+	_check(GameState.lives == lives, "Drenar energía quita vidas")
+	GameState.set_stamina(GameState.MAX_STAMINA)
 
 
-func _test_traps() -> void:
-	GameState.game_mode = GameState.MODE_CLASSIC
-	GameState.reset_run()
-	var game: Node = await _new_game()
-	_check(game.get_node_or_null("Guardian") == null, "El modo Clásico no debe crear al Guardián")
-
-	var traps: Node = game.get_node("Traps")
-	_check(traps != null, "No existe el contenedor de trampas dinámicas")
-	_check(traps.get_child_count() == 9, "Deben existir 9 trampas dinámicas")
-	var timed: Node = traps.get_node("TimedSpikes_0")
-	var blade: Node = traps.get_node("SwingingBlade_0")
-	var beam: Node = traps.get_node("PulseBeam_0")
-	_check(str(timed.get("trap_label")) == "Pinchos pulsantes", "Etiqueta de pinchos incorrecta")
-	_check(str(blade.get("trap_label")) == "Cuchillo oscilante", "Etiqueta de cuchillo incorrecta")
-	_check(str(beam.get("trap_label")) == "Rayo centinela", "Etiqueta de rayo incorrecta")
-	_check(timed.has_signal("trap_hit"), "Los pinchos no emiten trap_hit")
-	_check(blade.has_signal("trap_hit"), "El cuchillo no emite trap_hit")
-	_check(beam.has_signal("trap_hit"), "El rayo no emite trap_hit")
-
-	var warn_time := float(timed.get("warning_duration"))
-	var active_time := float(timed.get("active_duration"))
-	timed.set("phase", 0.0)
-	timed.set("_time", warn_time + 0.1)
-	timed.call("_tick", 0.0)
-	_check(bool(timed.call("is_active")), "Los pinchos no se activan después del aviso")
-	timed.set("_time", warn_time + active_time + 0.1)
-	timed.call("_tick", 0.0)
-	_check(not bool(timed.call("is_active")), "Los pinchos no se retraen")
-
-	var beam_warn := float(beam.get("warning_duration"))
-	beam.set("phase", 0.0)
-	beam.set("_time", beam_warn + 0.1)
-	beam.call("_tick", 0.0)
-	_check(bool(beam.call("is_active")), "El rayo no dispara después de la telegrafía")
-
-	var lives_before := GameState.lives
-	var received: Array = []
-	beam.connect("trap_hit", func(_trap): received.append(true))
-	beam.trigger_damage(game.get_node("Player"))
-	_check(GameState.lives == lives_before - 1, "El rayo activo no quita una vida")
-	_check(received.size() == 1, "trap_hit no se emite al recibir daño")
-
-	var blade_speed := float(blade.get("swing_speed"))
-	blade.set("phase", 0.0)
-	blade.set("_time", 0.0)
-	blade.call("_tick", 0.0)
-	_check(bool(blade.call("is_active")), "El cuchillo no es peligroso en el centro del arco")
-	blade.set("_time", PI / (2.0 * blade_speed))
-	blade.call("_tick", 0.0)
-	_check(not bool(blade.call("is_active")), "El cuchillo debería estar fuera de la zona peligrosa en el extremo")
-
-	game.queue_free()
-	await get_tree().process_frame
-	await get_tree().process_frame
+func _test_effects() -> void:
+	EffectManager.clear_all()
+	_check(EffectManager.get_active().is_empty(), "EffectManager no empieza vacío")
+	EffectManager.apply("power", 8.0)
+	_check(EffectManager.has("power"), "El poder no se aplica")
+	EffectManager.apply("power", 8.0)
+	_check(EffectManager.remaining("power") > 7.0, "El poder no reinicia su duración")
+	EffectManager.apply("fog", 10.0)
+	EffectManager.apply("storm", 10.0)
+	_check(EffectManager.get_active().size() == 2, "No se respeta el máximo de 2 efectos")
+	_check(not EffectManager.has("power"), "El efecto más antiguo no se sustituye")
+	_check(EffectManager.has("fog") and EffectManager.has("storm"), "Los efectos nuevos no entran")
+	EffectManager.clear_all()
+	_check(EffectManager.get_active().is_empty(), "clear_all deja efectos activos")
 
 
-func _test_haunt() -> void:
-	GameState.game_mode = GameState.MODE_CLASSIC
-	GameState.reset_run()
-	var game: Node = await _new_game()
-	var manager: Node = game.get_node("HauntManager")
-	var hud: CanvasLayer = game.get_node("HUD")
-	_check(manager != null, "No existe el gestor de eventos sobrenaturales")
-	_check(manager.has_method("setup"), "El gestor de eventos no está configurado")
-
-	manager.call("_apply_darkness", 1.0)
-	await get_tree().process_frame
-	_check(hud.get_node("%DarkOverlay").color.a > 0.5, "El apagón no oscurece la pantalla")
-	var torch_light: Light3D = game.get_node("Navigation/Maze/Decor/Torches/Torch_0/Light")
-	_check(torch_light.light_energy < 0.5, "Las antorchas no se apagan")
-	manager.call("finish")
-	await get_tree().process_frame
-	_check(is_equal_approx(hud.get_node("%DarkOverlay").color.a, 0.0), "La luz no vuelve tras el evento")
-
-	manager.call("trigger_blackout")
-	_check(int(manager.get("_state")) == 1, "trigger_blackout no inicia el aviso")
-	manager.call("trigger_apparition")
-	await get_tree().process_frame
-	var ghosts := get_tree().get_nodes_in_group("apparition")
-	_check(ghosts.size() == 1, "No aparece la sombra")
-	var lives_before := GameState.lives
-	ghosts[0].call("scare")
-	_check(GameState.lives == lives_before - 1, "La sombra no quita una vida al alcanzarte")
-
-	manager.call("finish")
-	await get_tree().process_frame
-	game.queue_free()
-	await get_tree().process_frame
-	await get_tree().process_frame
+func _test_audio() -> void:
+	_check(AudioServer.get_bus_index("Music") >= 0, "No existe el bus Music")
+	_check(AudioServer.get_bus_index("SFX") >= 0, "No existe el bus SFX")
+	_check(Sfx.volume_db_for("trap_spike", 0.0) <= -10.0, "Los pinchos suenan demasiado fuerte")
+	_check(Sfx.volume_db_for("trap_beam", 0.0) <= -10.0, "El rayo suena demasiado fuerte")
+	_check(Sfx.volume_db_for("ghost_scare", 0.0) <= -10.0, "El golpe del fantasma suena demasiado fuerte")
+	var themes := Music.get_themes()
+	for theme in ["menu", "explore", "chase", "power", "event", "victory", "defeat"]:
+		_check(themes.has(theme), "Falta el tema musical: %s" % theme)
+	_check(Music.has_theme("explore"), "Music no reconoce el tema de exploración")
+	Music.play_theme("event", true, 0.05)
+	Music.play_theme("explore", false, 0.05)
+	_check(Music.current_theme() == "event", "La música de menor prioridad sustituye a la de evento")
+	Music.play_theme("explore", true, 0.05)
+	_check(Music.current_theme() == "explore", "La música no respeta el cambio forzado")
 
 
-func _test_guardian_mode() -> void:
-	GameState.game_mode = GameState.MODE_GUARDIAN
-	GameState.reset_run()
-	var game: Node = await _new_game()
-	var guardian: Node = game.get_node("Guardian")
-	var nav: NavigationRegion3D = game.get_node("Navigation")
-	var hud: CanvasLayer = game.get_node("HUD")
-	_check(guardian != null, "El modo Ruinas Vivas no crea al Guardián")
-	_check(guardian.is_in_group("guardian"), "El Guardián no pertenece al grupo guardian")
-	_check(guardian.has_method("on_noise"), "El Guardián no reacciona al ruido")
-	_check(nav.navigation_mesh != null, "La región de navegación no tiene malla")
-	_check(hud.get_node("%SurvivalPanel").visible, "El HUD de supervivencia no se muestra")
-	game.queue_free()
-	await get_tree().process_frame
-	await get_tree().process_frame
-	GameState.game_mode = GameState.MODE_CLASSIC
+func _test_input() -> void:
+	_check(InputMap.has_action("toggle_camera"), "Falta la acción toggle_camera")
+	_check(InputMap.has_action("toggle_lantern"), "Falta la acción toggle_lantern")
+	_check(_first_physical_key("toggle_camera") == KEY_V, "La cámara no está en V")
+	_check(_first_physical_key("toggle_lantern") == KEY_F, "La linterna no está en F")
+	_check(_first_physical_key("interact") == KEY_E, "La interacción no está en E")
+
+
+func _first_physical_key(action: String) -> Key:
+	var events := InputMap.action_get_events(action)
+	if events.is_empty():
+		return KEY_NONE
+	var event := events[0]
+	if event is InputEventKey:
+		return (event as InputEventKey).physical_keycode
+	return KEY_NONE
 
 
 func _test_menu() -> void:
-	var menu: Node = load("res://scenes/main_menu.tscn").instantiate()
+	var packed := load("res://scenes/main_menu.tscn") as PackedScene
+	_check(packed != null, "No se puede cargar el menú principal")
+	if packed == null:
+		return
+	var menu := packed.instantiate()
 	add_child(menu)
 	await get_tree().process_frame
-	_check(menu.get_node("%PlayButton") != null, "El menú no tiene botón Jugar")
-	_check(menu.get_node("%InstructionsButton") != null, "El menú no tiene botón Instrucciones")
-	_check(menu.get_node("%OptionsButton") != null, "El menú no tiene botón Opciones")
-	_check(menu.get_node("%QuitButton") != null, "El menú no tiene botón Salir")
-	var old_volume := GameState.master_volume
-	var old_sens := GameState.mouse_sensitivity
-	menu._on_volume_changed(50.0)
-	menu._on_sensitivity_changed(60.0)
-	menu._on_graphics_selected(1)
-	_check(absf(GameState.master_volume - 0.5) < 0.01, "El volumen no se aplica desde opciones")
-	_check(absf(GameState.mouse_sensitivity - 0.6) < 0.01, "La sensibilidad no se aplica desde opciones")
-	_check(GameState.graphics_quality == 1, "La calidad gráfica no se aplica desde opciones")
-	GameState.master_volume = old_volume
-	GameState.mouse_sensitivity = old_sens
-	GameState.graphics_quality = 2
-	GameState.apply_audio()
+	_check(menu.get_node_or_null("OptionsPanel/VBox/ModeOption") == null, "El menú aún tiene selector de modo")
+	_check(menu.get_node_or_null("OptionsPanel/VBox/ReduceFlashingCheck") != null, "Falta la opción de reducir destellos")
+	_check(menu.get_node_or_null("OptionsPanel/VBox/ReduceShakeCheck") != null, "Falta la opción de reducir temblores")
+	_check(menu.get_node_or_null("InstructionsPanel/VBox/ObjectiveText") != null, "Faltan las instrucciones")
 	menu.queue_free()
 	await get_tree().process_frame
 
 
-func _test_timeout() -> void:
-	GameState.reset_run()
-	var game: Node = await _new_game()
-	var game_over: CanvasLayer = game.get_node("GameOver")
-	_check(GameState.running, "La nueva partida no inicia activa")
-	GameState.time_left = 0.05
-	for i in 12:
+func _test_game_scene() -> void:
+	var packed := load("res://scenes/game.tscn") as PackedScene
+	_check(packed != null, "No se puede cargar la escena de juego")
+	if packed == null:
+		return
+	var game := packed.instantiate()
+	add_child(game)
+	for i in 8:
 		await get_tree().process_frame
-	_check(not GameState.running, "El temporizador no termina la partida al llegar a cero")
-	_check(game_over.visible, "La pantalla de derrota no se muestra al agotarse el tiempo")
+
+	_check(GameState.running, "La partida no arranca en ejecución")
+	_check(game.get_node_or_null("OrbField") != null, "Falta OrbField")
+	_check(game.get_node_or_null("GhostDirector") != null, "Falta GhostDirector")
+	_check(game.get_node_or_null("Atmosphere") != null, "Falta Atmosphere")
+	_check(game.get_node_or_null("HauntManager") != null, "Falta HauntManager")
+	_check(game.get_node_or_null("Collectibles/Key") != null, "Falta la llave")
+	_check(game.get_node_or_null("Guardian") == null, "Sigue existiendo el Guardián")
+	_check(game.get_node_or_null("Sanctuaries") == null, "Siguen existiendo los santuarios")
+	_check(game.get_node_or_null("Collectibles/Coin_0") == null, "Siguen existiendo las monedas")
+
+	var orb_field: Node = game.get_node("OrbField")
+	_check(orb_field.call("total") == 150, "El campo no genera 150 orbes")
+	_check(GameState.orbs_total == 150, "GameState no registra 150 orbes")
+	_check(orb_field.call("remaining") == 150, "No quedan 150 orbes al empezar")
+
+	var ghosts := get_tree().get_nodes_in_group("ghosts")
+	_check(ghosts.size() == 4, "No hay exactamente 4 fantasmas")
+	var ghost_effects: Array[String] = []
+	for ghost in ghosts:
+		_check(ghost.get_node_or_null("NavigationAgent3D") != null, "Un fantasma no tiene NavigationAgent3D")
+		_check(ghost.has_method("get_ghost_color"), "Un fantasma no expone su color")
+		_check(ghost.global_position.y < 0.5, "Un fantasma no está apoyado en el suelo")
+		var touch_effect := str(ghost.get("touch_effect"))
+		_check(not touch_effect.is_empty(), "Un fantasma no tiene efecto de golpe")
+		if not ghost_effects.has(touch_effect):
+			ghost_effects.append(touch_effect)
+	_check(ghost_effects.size() == 4, "Los fantasmas no tienen cuatro efectos distintos")
+
+	var director: Node = game.get_node("GhostDirector")
+	_check(int(director.call("ghost_count")) == 4, "El director no registra 4 fantasmas")
+
+	if not ghosts.is_empty():
+		var ghost := ghosts[0]
+		var eaten_before := GameState.ghosts_eaten
+		ghost.call("_eaten_by_player")
+		_check(GameState.ghosts_eaten == eaten_before + 1, "Comer un fantasma no suma estadística")
+		_check(not ghost.visible, "El fantasma comido sigue visible")
+		ghost.call("_respawn")
+		_check(ghost.visible, "El fantasma no reaparece")
+		_check(ghost.global_position.y < 0.5, "El fantasma reaparece despegado del suelo")
+
+	if ghosts.size() > 1:
+		var banished: Node3D = ghosts[1]
+		var player_node: Node3D = game.get_node("Player")
+		banished.call("_banish")
+		_check(not banished.visible, "El fantasma que golpea no desaparece")
+		_check(bool(banished.call("is_eaten")), "El fantasma golpeador no queda inactivo")
+		banished.call("_respawn")
+		_check(banished.visible, "El fantasma golpeador no reaparece")
+		_check(banished.global_position.distance_to(player_node.global_position) >= 8.0, "El fantasma reaparece demasiado cerca del jugador")
+
+	var haunt: Node = game.get_node("HauntManager")
+	_check(int(haunt.call("event_count")) == 6, "No hay 6 eventos sobrenaturales")
+	for event_id in ["blackout", "blood_moon", "fog", "earthquake", "storm", "frost"]:
+		_check(
+			float(haunt.call("event_duration", event_id)) >= 16.0,
+			"El evento %s dura menos de 16 s" % event_id
+		)
+
+	var hud: CanvasLayer = game.get_node("HUD")
+	var energy_panel := hud.get_node_or_null("Root/EnergyPanel") as Panel
+	var energy_bar := hud.get_node_or_null("Root/EnergyPanel/EnergyBar") as ProgressBar
+	_check(energy_panel != null, "Falta el panel de energía")
+	_check(energy_bar != null, "Falta la barra de energía")
+	if energy_panel != null and energy_bar != null:
+		_check(energy_panel.visible, "La barra de energía no es visible")
+		_check(energy_bar.visible, "La barra de energía está oculta")
+		_check(is_equal_approx(energy_panel.anchor_left, 0.5) and is_equal_approx(energy_panel.anchor_top, 1.0), "La energía no está abajo al centro")
+		_check(energy_panel.size.x >= 500.0, "La barra de energía no es suficientemente grande")
+	_check(hud.get_node_or_null("Root/ScreenOverlay") != null, "Falta el overlay del shader de pantalla")
+	_check(hud.get_node_or_null("Root/EffectsPanel") != null, "Falta el panel de efectos activos")
+	_check(hud.get_node_or_null("Root/MinimapPanel") == null, "El minimapa no debería aparecer en un laberinto")
+
+	var objective_panel := hud.get_node_or_null("Root/ObjectivePanel") as Panel
+	var energy_status := hud.get_node_or_null("Root/EnergyPanel/EnergyStatus") as Label
+	_check(objective_panel != null, "Falta el panel de objetivo")
+	_check(energy_status != null, "Falta el estado de energía")
+	if energy_panel != null and energy_bar != null and objective_panel != null:
+		var viewport_size: Vector2 = hud.get_viewport().get_visible_rect().size
+		var energy_rect := energy_panel.get_global_rect()
+		_check(is_equal_approx(energy_rect.get_center().x, viewport_size.x * 0.5), "La energía no está centrada")
+		_check(energy_rect.end.y <= viewport_size.y, "La energía se sale por abajo")
+		_check(not energy_rect.intersects(objective_panel.get_global_rect()), "La energía tapa el objetivo")
+
+		hud.call("_on_stamina_changed", GameState.MAX_STAMINA)
+		var fill := energy_bar.get_theme_stylebox("fill") as StyleBoxFlat
+		_check(fill != null and fill.bg_color.g > fill.bg_color.r, "La energía llena no es verde")
+		hud.call("_on_stamina_changed", 50.0)
+		fill = energy_bar.get_theme_stylebox("fill") as StyleBoxFlat
+		_check(fill != null and fill.bg_color.r > 0.7 and fill.bg_color.g > fill.bg_color.b, "La energía media no es amarilla")
+		hud.call("_on_stamina_changed", 10.0)
+		fill = energy_bar.get_theme_stylebox("fill") as StyleBoxFlat
+		_check(fill != null and fill.bg_color.r > fill.bg_color.g, "La energía baja no es roja")
+		_check(energy_status.text.contains("CRÍTICA"), "La energía baja no avisa")
+		GameState.set_stamina(0.0, true)
+		_check(energy_status.text.contains("AGOTADO"), "La energía agotada no muestra AGOTADO")
+		hud.set("_blink_time", 0.3)
+		hud.call("_update_energy_blink")
+		_check(energy_bar.modulate.a < 0.99, "La energía agotada no parpadea")
+		GameState.set_stamina(GameState.MAX_STAMINA)
+
+	var key_node: Node3D = game.get_node("Collectibles/Key")
+	_check(not key_node.visible, "La llave no empieza oculta")
+
+	var player: CharacterBody3D = game.get_node("Player")
+	var lives_before := GameState.lives
+	var stamina_before := GameState.stamina
+	player.call("ghost_touch", player.global_position + Vector3(1, 0, 0), 25.0)
+	_check(GameState.lives == lives_before, "Un fantasma ha quitado una vida")
+	_check(GameState.stamina < stamina_before, "El fantasma no drena energía")
+
+	# Cada fantasma aplica un efecto distinto además de drenar energía.
+	player.set("_ghost_cooldown", 0.0)
+	player.call("ghost_touch", player.global_position + Vector3(1, 0, 0), 10.0, "chill", "Celeste")
+	_check(float(player.get("_slow_timer")) > 0.0, "El escalofrío no ralentiza al jugador")
+	player.set("_ghost_cooldown", 0.0)
+	player.call("ghost_touch", player.global_position + Vector3(1, 0, 0), 10.0, "echo", "Eco")
+	_check(float(player.get("_echo_timer")) > 0.0, "El eco no confunde los controles")
+	player.set("_ghost_cooldown", 0.0)
+	player.call("ghost_touch", player.global_position + Vector3(1, 0, 0), 10.0, "vertigo", "Velo")
+	_check(float(player.get("_vertigo_timer")) > 0.0, "El vértigo no aplica su efecto")
+	player.set("_ghost_cooldown", 0.0)
+	var position_before := player.global_position
+	player.call("ghost_touch", player.global_position + Vector3(1, 0, 0), 10.0, "teleport", "Brasa")
+	var teleport_distance := Vector2(
+		player.global_position.x - position_before.x,
+		player.global_position.z - position_before.z
+	).length()
+	_check(teleport_distance >= 12.0, "El destierro no teletransporta al jugador")
+	GameState.set_stamina(GameState.MAX_STAMINA)
+
+	var crystal: Node = game.get_node("Collectibles/Crystal_0")
+	var crystals_before := GameState.crystals
+	crystal.call("_collect")
+	_check(GameState.crystals == crystals_before + 1, "El cristal no se recoge")
+	_check(EffectManager.has("power"), "El cristal no activa el poder")
+	_check(not crystal.visible, "El cristal recogido sigue visible")
+	crystal.call("_respawn")
+	_check(crystal.visible, "El cristal no reaparece")
+
+	GameState.key_available = true
+	GameState.key_ready.emit()
+	_check(key_node.visible, "La llave no se revela con key_ready")
+	_check(float(key_node.call("distance_to_exit")) >= 26.0, "La llave aparece junto a la puerta de salida")
+
+	var camera_rig: Node3D = game.get_node("CameraRig")
+	_check(is_equal_approx(float(camera_rig.get("first_fov")), 80.0), "El FOV de primera persona no es 80")
+	_check(is_equal_approx(float(camera_rig.get("transition_time")), 0.35), "Falta la transición de cámara")
+	camera_rig.call("set_first_person", true, false)
+	_check(bool(camera_rig.call("is_first_person")), "La cámara no cambia a primera persona")
+	_check(not GameState.first_person, "La preferencia de cámara se guarda sin permiso")
+	camera_rig.call("set_first_person", false, false)
+
+	# El director de eventos avisa y aplica un evento sin solaparse.
+	EffectManager.clear_all()
+	haunt.set("_timer", 0.0)
+	await get_tree().process_frame
+	_check(bool(haunt.call("is_warning")), "El evento no muestra aviso previo")
+	var pending := str(haunt.get("_pending"))
+	_check(not pending.is_empty(), "El evento no elige un tipo")
+	haunt.set("_warn_left", 0.001)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	_check(not pending.is_empty() and EffectManager.has(pending), "El evento no se aplica tras el aviso")
+
+	# Con un evento activo no se anuncia otro: no debe haber solapamientos.
+	EffectManager.clear_all()
+	EffectManager.apply("fog", 10.0)
+	haunt.set("_timer", 0.0)
+	haunt.call("_try_schedule")
+	_check(not bool(haunt.call("is_warning")), "Los eventos se solapan")
+	EffectManager.clear_all()
+
+	# El terremoto reduce drásticamente la velocidad de avance.
+	player.set("_slow_timer", 0.0)
+	player.set("_vertigo_timer", 0.0)
+	player.set("_echo_timer", 0.0)
+	EffectManager.apply("earthquake", 20.0)
+	await get_tree().process_frame
+	_check(
+		float(player.call("_current_speed_multiplier")) < 0.6,
+		"El terremoto no ralentiza mucho al jugador"
+	)
+	EffectManager.clear_all()
+	await get_tree().process_frame
+	_check(
+		is_equal_approx(float(player.call("_current_speed_multiplier")), 1.0),
+		"El terremoto no restaura la velocidad"
+	)
+
+	# La luna de sangre invoca fantasmas extra y los acelera; luego vuelve todo.
+	var base_ghost: Node3D = ghosts[0] if not ghosts.is_empty() else null
+	var base_speed := 0.0
+	if base_ghost != null and is_instance_valid(base_ghost):
+		base_speed = float(base_ghost.get("speed"))
+	var base_count := int(director.call("ghost_count"))
+	EffectManager.apply("blood_moon", 22.0)
+	await get_tree().process_frame
+	_check(
+		int(director.call("ghost_count")) == base_count + 2,
+		"La luna de sangre no invoca fantasmas extra"
+	)
+	_check(bool(director.call("blood_moon_active")), "La luna de sangre no se marca activa")
+	if base_ghost != null and is_instance_valid(base_ghost) and base_speed > 0.0:
+		_check(
+			is_equal_approx(float(base_ghost.get("speed")), base_speed * 1.35),
+			"La luna de sangre no acelera a los fantasmas"
+		)
+	EffectManager.clear("blood_moon")
+	await get_tree().process_frame
+	_check(
+		int(director.call("ghost_count")) == base_count,
+		"La luna de sangre no retira los fantasmas extra"
+	)
+	_check(not bool(director.call("blood_moon_active")), "La luna de sangre no termina")
+	if base_ghost != null and is_instance_valid(base_ghost) and base_speed > 0.0:
+		_check(
+			is_equal_approx(float(base_ghost.get("speed")), base_speed),
+			"La luna de sangre no restaura la velocidad"
+		)
+
+	# Tormenta: los rayos avisan con un aro antes de caer y pueden quitar vida.
+	var atmosphere: Node = game.get_node("Atmosphere")
+	EffectManager.clear_all()
+	EffectManager.apply("storm", 22.0)
+	await get_tree().process_frame
+	atmosphere.call("_spawn_lightning")
+	_check(
+		bool(atmosphere.call("has_active_lightning")),
+		"La tormenta no avisa de un rayo inminente"
+	)
+	EffectManager.clear("storm")
+	await get_tree().process_frame
+	_check(
+		not bool(atmosphere.call("has_active_lightning")),
+		"La tormenta deja rayos pendientes al terminar"
+	)
+	GameState.lives = 3
+	player.set("_invulnerable", 0.0)
+	var lives_before_bolt := GameState.lives
+	atmosphere.call("force_lightning_strike", player.global_position)
+	_check(GameState.lives == lives_before_bolt - 1, "El rayo no quita una vida al jugador")
+	player.set("_invulnerable", 0.0)
+
+	# El sprint no se queda activado solo al agotar la energía.
+	Input.action_press("run")
+	await get_tree().physics_frame
+	_check(bool(player.call("wants_to_run")), "El sprint no se activa al pulsar la tecla")
+	GameState.set_stamina(0.0, true)
+	await get_tree().physics_frame
+	GameState.set_stamina(GameState.MAX_STAMINA)
+	await get_tree().physics_frame
+	_check(not bool(player.call("wants_to_run")), "El sprint se reactiva solo tras agotarse")
+	Input.action_release("run")
+	await get_tree().physics_frame
+	Input.action_press("run")
+	await get_tree().physics_frame
+	_check(
+		bool(player.call("wants_to_run")),
+		"El sprint no vuelve tras soltar y pulsar de nuevo"
+	)
+	Input.action_release("run")
+	await get_tree().physics_frame
+
+	# Calidad gráfica y ambiente.
+	_check(atmosphere.has_method("active_event"), "Atmosphere no expone el evento activo")
+	GameState.graphics_quality = 0
+	game.call("_apply_graphics_settings")
+	await get_tree().process_frame
+	var sun: DirectionalLight3D = game.get_node("Sun")
+	_check(not sun.shadow_enabled, "La calidad baja mantiene las sombras")
+	GameState.graphics_quality = 1
+	game.call("_apply_graphics_settings")
+	_check(sun.shadow_enabled, "La calidad media no activa las sombras")
+
 	game.queue_free()
 	await get_tree().process_frame

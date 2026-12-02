@@ -1,6 +1,8 @@
 # El Laberinto Perdido
 
-Videojuego 3D de aventura y exploración en **tercera persona**, desarrollado en **Godot 4.7** con **GDScript**. Alex, un explorador, queda atrapado en un antiguo laberinto de ruinas: debe reunir monedas y cristales, encontrar la llave, esquivar trampas dinámicas y cruzar la puerta de salida antes de que se agoten los 5 minutos. Las antorchas se apagan sin previo aviso y una sombra helada atraviesa los muros: solo las runas de las trampas y el resplandor del fantasma iluminan la oscuridad. El modo por defecto es **Clásico**; incluye además un modo opcional **Ruinas Vivas** con un Guardián que patrulla y persigue al jugador, aguante al correr, ruido y braseros-refugio.
+**Cacería de fantasmas 3D** en un laberinto de ruinas, desarrollada en **Godot 4.7** con **GDScript**. Alex queda atrapado en el Laberinto Perdido: debe recoger **40 de los 150 orbes** para que aparezca la llave antigua, abrir la puerta y escapar antes de que se agote el tiempo. Cuatro fantasmas recorren los pasillos: no quitan vidas, pero **drenan la energía**, empujan al jugador y le aplican efectos distintos: escalofrío, destierro, eco o vértigo. Los **cristales de poder** conceden 8 segundos para perseguirlos y dispersarlos. Mientras tanto, las ruinas desatan **apagones, lunas de sangre, niebla, terremotos, tormentas y escarcha**: el terremoto frena el avance, los rayos de la tormenta pueden quitar una vida y la luna de sangre invoca fantasmas extra más rápidos.
+
+Hay un **único modo de juego**. Se puede alternar entre **tercera y primera persona** con `V`, usar la **linterna** con `F` y orientarte por el laberinto sin minimapa: el HUD solo muestra la energía, los objetivos, los efectos y el indicador de fantasmas.
 
 > El proyecto está construido con escenas y nodos reales, visibles y editables en Godot.
 > No es una demostración de código ni depende de un ejecutable externo.
@@ -15,11 +17,12 @@ Videojuego 3D de aventura y exploración en **tercera persona**, desarrollado en
 
 Para inspeccionar todos los nodos:
 
-- Abre `scenes/game.tscn` para ver el nivel completo, jugador, cámara, coleccionables, trampas, puerta, HUD y menús.
+- Abre `scenes/game.tscn` para ver el nivel completo: jugador, cámara, campo de orbes, fantasmas, cristales, trampas, puerta, atmósfera, HUD y menús.
 - Abre `scenes/maze.tscn` para ver todas las paredes, suelo, antorchas, braseros, rocas, columnas, obeliscos y luces del laberinto.
 - Abre `scenes/player.tscn` para ver el modelo completo de Alex construido con geometría 3D.
+- Abre `scenes/ghost.tscn` para ver el fantasma base con su malla, shader, luz y partículas.
 
-No se requiere descargar recursos, crear cuentas ni comprar paquetes. Todos los modelos, materiales, shaders y sonidos son procedurales o están incluidos en el proyecto.
+No se requiere descargar recursos, crear cuentas ni comprar paquetes. Todos los modelos, materiales, shaders, música y sonidos son procedurales o están incluidos en el proyecto.
 
 ### Ejecutable para Windows
 
@@ -44,41 +47,57 @@ Para jugarlo en Windows: descomprime el ZIP y ejecuta `ElLaberintoPerdido.exe`. 
 | Saltar | Espacio |
 | Girar cámara | Mouse |
 | Acercar / alejar cámara | Rueda del mouse |
-| Interactuar | E |
+| Primera / tercera persona | V |
+| Linterna | F |
+| Interactuar / abrir puerta | E |
 | Pausar / reanudar | Esc |
 
-Las acciones están configuradas en el **Input Map** de `project.godot` con códigos de tecla físicos.
-
-En el modo **Ruinas Vivas**, correr consume aguante y genera ruido que atrae al Guardián; saltar y recibir daño también hacen ruido. El aguante se recupera caminando o parado.
+Las acciones están configuradas en el **Input Map** de `project.godot` con códigos de tecla físicos. La preferencia de cámara y el estado de la linterna se guardan entre partidas.
 
 ---
 
 ## 3. Objetivo y reglas
 
-- **Objetivo:** encontrar la llave antigua y abrir la puerta de salida del laberinto.
-- **Monedas:** +10 puntos.
-- **Cristales:** +50 puntos.
-- **Llave:** +100 puntos y desbloquea la puerta.
+- **Objetivo:** recoger orbes hasta desbloquear la llave, encontrarla, abrir la puerta de salida con `E` y cruzarla.
+- **Orbes:** 150 repartidos por las celdas del laberinto; +10 puntos cada uno.
+- **Llave:** aparece al recoger **40 orbes**; +100 puntos y desbloquea la puerta.
+- **Cristales de poder:** +50 puntos; activan **8 segundos de poder** y reaparecen a los 22 segundos. Con el poder activo, los fantasmas huyen y pueden ser dispersados por +75 puntos.
 - **Cruzar la puerta:** +250 puntos y bonus de 2 puntos por cada segundo restante.
-- **Vidas:** Alex comienza con 3. Cualquier trampa quita una vida y otorga 1,6 s de invulnerabilidad.
-- **Tiempo:** 5 minutos. Si llega a cero, se muestra la pantalla de derrota.
-- **Victoria:** abrir la puerta con E y cruzarla.
+- **Energía:** barra siempre visible en la parte inferior central. Correr consume energía; caminar o quedarse quieto la recupera. Los fantasmas drenan energía al tocarte y aplican su propio efecto (escalofrío, destierro, eco o vértigo). Al agotarse hay que recuperar 25 unidades antes de volver a correr; el sprint no se reactiva solo, hay que soltar y volver a pulsar la tecla.
+- **Vidas:** Alex comienza con 3. **Solo las trampas y los rayos de la tormenta** quitan una vida y otorgan 1,6 s de invulnerabilidad. Los fantasmas nunca quitan vidas.
+- **Tiempo:** 420 segundos (7 minutos). Si llega a cero, se muestra la pantalla de derrota.
+- **Victoria:** abrir la puerta y cruzarla.
 - **Derrota:** quedarse sin vidas o sin tiempo.
-- **Trampas dinámicas:** 4 pinchos fijos, 3 pinchos pulsantes más grandes con aviso ámbar, 3 cuchillos oscilantes que empujan y 3 rayos centinela largos con telegrafía. La mayoría cubre la ruta principal entre inicio, llave y salida.
-- **Eventos sobrenaturales:** apagones con parpadeo y oscuridad casi total, y apariciones que atraviesan paredes, susurran y persiguen durante unos segundos. Si te alcanzan: susto, sacudida de cámara y una vida menos.
-- **Modos:** `Clásico` (por defecto, sin Guardián ni aguante) y `Ruinas Vivas` (supervivencia con Guardián, aguante y refugios). Se elige en Opciones.
-- **Guardián:** patrulla los pasillos, oye el ruido, persigue al jugador si lo ve y quita una vida al alcance. Empieza en la esquina opuesta al jugador y respeta 2,5 s de gracia y una zona segura de 6 m junto al inicio.
-- **Aguante:** 100 unidades; correr gasta 20/s, recuperar 12/s y, al agotarse, hay que recuperar 25 antes de volver a correr.
-- **Refugios:** 3 braseros azules devuelven una vida cada uno (una vez por partida) y hacen que el Guardián pierda el rastro.
+- **Trampas:** 4 pinchos fijos, 3 pinchos pulsantes con aviso ámbar, 3 cuchillos oscilantes que empujan y 3 rayos centinela con telegrafía. La mayoría cubre la ruta principal entre el inicio, la llave y la salida.
+- **Eventos sobrenaturales:** cada 30–45 segundos se anuncia un evento durante **3 segundos** y después se aplica durante **18–22 segundos**. Nunca se solapan dos eventos distintos. Si ya hay dos efectos activos, el nuevo sustituye al más antiguo. Al terminar, la iluminación, los fantasmas y la velocidad vuelven a la normalidad.
+- **Fantasmas:** cuatro personalidades (vigilante, emboscador, errante y veloz) usan `NavigationAgent3D` para patrullar, perseguir y huir. No colisionan con el jugador. Cada fantasma aplica un efecto distinto al tocarte (escalofrío, destierro, eco o vértigo), desaparece tras el golpe y reaparece lejos para que puedas escapar. Con poder activo huyen y, si los alcanzas, se dispersan y reaparecen a los 7 segundos. Durante la **luna de sangre** se añaden 2 fantasmas y todos se mueven más rápido.
 
 ---
 
-## 4. Estructura del proyecto
+## 4. Eventos de la cacería
+
+El `HauntManager` es el director de eventos. Anuncia cada evento con un presagio y lo aplica después a través de `EffectManager` y `AtmosphereController`:
+
+| Evento | Duración | Efecto |
+|---|---|---|
+| **Apagón** | 18 s | Las antorchas se apagan y la oscuridad cubre los pasillos. |
+| **Luna de sangre** | 22 s | El cielo se tiñe de rojo; aparecen 2 fantasmas extra y todos se mueven un 35 % más rápido. Al acabar, los extra desaparecen y las velocidades se restauran. |
+| **Niebla** | 20 s | Una niebla espesa reduce la visibilidad. |
+| **Terremoto** | 20 s | La cámara tiembla y el jugador avanza mucho más lento (40 % de su velocidad). |
+| **Tormenta** | 22 s | Relámpagos y truenos. Cada rayo marca su zona con un aro de luz antes de caer y quita una vida a quien siga dentro del aro. |
+| **Escarcha** | 18 s | El aire se congela y el vaho cubre la vista. |
+
+La opción **Reducir destellos** suaviza luces y flashes; **Reducir temblores** limita la sacudida de cámara. La niebla se mantiene incluso en calidad Baja porque forma parte de los eventos.
+
+---
+
+## 5. Estructura del proyecto
 
 ```text
 el-laberinto-perdido/
 ├── project.godot
 ├── export_presets.cfg
+├── default_bus_layout.tres   (buses Master, Music y SFX)
 ├── icon.svg
 ├── README.md
 ├── scenes/
@@ -86,7 +105,7 @@ el-laberinto-perdido/
 │   ├── game.tscn
 │   ├── maze.tscn
 │   ├── player.tscn
-│   ├── coin.tscn
+│   ├── ghost.tscn
 │   ├── crystal.tscn
 │   ├── key.tscn
 │   ├── hazard.tscn
@@ -95,36 +114,36 @@ el-laberinto-perdido/
 │   │   ├── swinging_blade.tscn
 │   │   └── pulse_beam.tscn
 │   ├── haunt/
-│   │   ├── apparition.tscn
 │   │   └── haunt_manager.tscn
 │   ├── exit_door.tscn
-│   ├── guardian.tscn
-│   ├── sanctuary.tscn
 │   ├── hud.tscn
 │   ├── pause_menu.tscn
 │   ├── game_over.tscn
 │   └── victory.tscn
 ├── scripts/
-│   ├── game_state.gd        (autoload: estado global y preferencias)
-│   ├── sfx.gd               (autoload: sonidos sintetizados)
-│   ├── game.gd              (orquestador del nivel)
+│   ├── game_state.gd         (autoload: estado global y preferencias)
+│   ├── effect_manager.gd     (autoload: efectos temporales del HUD/música)
+│   ├── music.gd              (autoload: temas procedurales y fundidos)
+│   ├── sfx.gd                (autoload: sonidos sintetizados)
+│   ├── game.gd               (orquestador del nivel)
 │   ├── player.gd
 │   ├── camera_rig.gd
+│   ├── ghost.gd
+│   ├── ghost_director.gd
+│   ├── orb_field.gd
+│   ├── atmosphere_controller.gd
+│   ├── haunt_manager.gd
 │   ├── collectible.gd
-│   ├── coin.gd
 │   ├── crystal.gd
 │   ├── key.gd
 │   ├── hazard.gd
-│   ├── trap.gd              (base de trampas dinámicas)
+│   ├── trap.gd               (base de trampas dinámicas)
 │   ├── timed_spikes.gd
 │   ├── swinging_blade.gd
 │   ├── pulse_beam.gd
-│   ├── apparition.gd
-│   ├── haunt_manager.gd
 │   ├── exit_door.gd
-│   ├── guardian.gd
-│   ├── sanctuary.gd
 │   ├── hud.gd
+│   ├── maze_map.gd           (geometría de celdas/muros compartida)
 │   ├── lives_display.gd
 │   ├── main_menu.gd
 │   ├── menu_art.gd
@@ -133,84 +152,90 @@ el-laberinto-perdido/
 │   ├── victory.gd
 │   └── torch.gd
 ├── navigation/
-│   └── maze_nav.tres        (malla de navegación horneada del laberinto)
+│   └── maze_nav.tres         (malla de navegación horneada del laberinto)
 ├── shaders/
 │   ├── stone_wall.gdshader
-│   └── stone_floor.gdshader
+│   ├── stone_floor.gdshader
+│   ├── ghost.gdshader
+│   └── screen_effect.gdshader
 ├── themes/
 │   └── ui_theme.tres
+├── assets/
+│   └── music/                (opcional: temas .ogg para sustituir los procedurales)
 └── tools/
-	└── selftest.tscn / selftest.gd
+	├── selftest.tscn / selftest.gd
+	└── capture.tscn / capture.gd
 ```
 
 ---
 
-## 5. Escenas y responsabilidades
+## 6. Escenas y responsabilidades
 
-- **main_menu.tscn:** menú principal con Jugar, Instrucciones, Opciones y Salir. Incluye fondo animado, paneles modales, volumen, sensibilidad de cámara y calidad gráfica.
-- **game.tscn:** nivel jugable completo. Contiene el laberinto instanciado, Alex, la cámara en tercera persona, coleccionables, peligros, puerta, HUD y pantallas de pausa/derrota/victoria.
+- **main_menu.tscn:** menú principal con Jugar, Instrucciones, Opciones y Salir. Incluye fondo animado, paneles modales, volumen, sensibilidad de cámara, calidad gráfica y accesibilidad (reducir destellos/temblores).
+- **game.tscn:** nivel jugable completo. Contiene el laberinto instanciado, Alex, la cámara, el campo de orbes, los 4 fantasmas, los cristales, las trampas, la puerta, la atmósfera, el HUD y las pantallas de pausa/derrota/victoria.
 - **maze.tscn:** escenario 3D con 107 cuerpos de pared, suelo, entrada con arco, cámara de salida, decoración y luces. Todos los nodos están escritos en la escena.
 - **player.tscn:** Alex, un humanoide visible con cabeza, torso, brazos, piernas, sombrero, bufanda y mochila. Usa `CharacterBody3D`, cápsula de colisión y animación procedural.
-- **coin.tscn / crystal.tscn / key.tscn:** objetos coleccionables con `Area3D`, giro, flotación, luz/emisión, sonido y efecto de recogida.
+- **ghost.tscn:** fantasma con `CharacterBody3D`, `NavigationAgent3D`, malla procedural, shader de fantasmas, luz propia y `GPUParticles3D` de estela. Cuatro instancias con nombre, color, personalidad, velocidad y radio de persecución propios.
+- **crystal.tscn / key.tscn:** cristal de poder y llave antigua con `Area3D`, giro, flotación, emisión y sonido; la llave permanece oculta hasta reunir 40 orbes y, al revelarse, aparece en una celda lejana a la puerta de salida.
 - **hazard.tscn:** trampa fija de pinchos con runa roja, luz pulsante y daño periódico seguro.
 - **traps/timed_spikes.tscn:** pinchos que se retraen, avisan con una runa ámbar y suben durante un intervalo letal.
 - **traps/swinging_blade.tscn:** cuchillo pendular con cadena, guiño de luz y colisión que sigue la hoja.
 - **traps/pulse_beam.tscn:** rayo centinela con línea de aviso, descarga roja y emisor/receptor; la rotación Y define la dirección.
-- **haunt/apparition.tscn:** fantasma semitransparente con ojos rojos, luz fría y `Area3D` de contacto; atraviesa paredes hacia el jugador.
-- **haunt/haunt_manager.tscn:** controla apagones, parpadeos, apariciones y la restauración de luces al terminar la partida.
+- **haunt/haunt_manager.tscn:** director de los 6 eventos, con aviso de 3 segundos, duraciones de 18–22 segundos, pausa entre eventos y sin solapamientos.
 - **exit_door.tscn:** puerta cerrada con marco, paneles, runas, antorchas, detección de interacción y zona de salida.
-- **guardian.tscn / guardian.gd:** enemigo con mallas primitivas, `NavigationAgent3D`, estados patrulla/investigación/persecución/búsqueda, detección por cono y línea de visión, oído, ataque con enfriamiento y luz que se enciende al perseguir.
-- **sanctuary.tscn / sanctuary.gd:** braseros-refugio que devuelven una vida una vez y reinician al Guardián.
-- **navigation/maze_nav.tres:** malla de navegación horneada una sola vez (566 vértices) sobre las 107 paredes y el suelo.
-- **hud.tscn:** puntuación, vidas dibujadas por código, tiempo, monedas, cristales, llave, objetivo, controles, mensajes, aviso de interacción y flash de daño.
+- **hud.tscn:** energía, puntuación, orbes, cristales, llave, tiempo, objetivo, efectos activos, indicador de fantasmas, controles, mensajes, aviso de interacción y overlay del shader de pantalla. No incluye minimapa: el laberinto debe recorrerse y memorizarse.
 - **pause_menu.tscn / game_over.tscn / victory.tscn:** pantallas de pausa, derrota y victoria, funcionales y con botones de reinicio/menú.
+- **navigation/maze_nav.tres:** malla de navegación horneada una sola vez sobre las paredes y el suelo del laberinto fijo.
 
 ---
 
-## 6. Mecánicas implementadas
+## 7. Mecánicas implementadas
 
-- **Tercera persona real:** Alex es visible y la cámara se coloca detrás y por encima.
-- **Cámara orbital:** mouse para girar, límites de pitch, zoom con rueda, sensibilidad ajustable y seguimiento suave.
-- **Colisión de cámara:** `SpringArm3D` con forma esférica, más un sistema que desplaza suavemente la cámara hacia la dirección libre más cercana cuando queda atrapada contra una pared.
-- **Movimiento relativo a la cámara:** WASD calcula la dirección usando la orientación de la cámara; Alex gira suavemente hacia el movimiento.
+- **Dos cámaras:** tercera persona orbital con colisión y primera persona con transición suave. `V` alterna y la preferencia se guarda. FOV de primera persona: 80. Pitch limitado a ±80°.
+- **Cámara orbital:** mouse para girar, zoom con rueda, sensibilidad ajustable y seguimiento suave. `SpringArm3D` con corrección contra paredes.
+- **Movimiento relativo a la cámara:** WASD calcula la dirección con la orientación de la cámara; Alex gira suavemente hacia el movimiento.
 - **Caminar, correr, saltar, gravedad y colisiones.**
 - **Animación procedural:** balanceo de brazos y piernas, respiración en reposo, pose de salto y rebote al caminar.
-- **Laberinto conectado:** generado con backtracking, con bucles adicionales, entrada, salida, pasillos, bifurcaciones y callejones sin salida. La geometría está horneada en `maze.tscn` para poder verla y editarla.
-- **Recolección:** monedas, cristales y llave con `Area3D`, incremento de puntuación y mensajes.
-- **Sistema de vidas:** 3 vidas, invulnerabilidad temporal, parpadeo del personaje, flash rojo en pantalla y Game Over.
-- **Temporizador:** 5 minutos, aviso visual en rojo al quedar 60 segundos, derrota por tiempo.
-- **Puerta con llave:** E para intentar abrir. Sin llave muestra un mensaje; con llave se abren los paneles con una animación y se activa la luz verde.
-- **Pinchos pulsantes:** ciclo de reposo → aviso ámbar → pinchos arriba; las fases están desfasadas entre sí para crear ventanas de paso.
-- **Cuchillos oscilantes:** péndulo con fase y amplitud propias; solo dañan en la parte baja del arco y empujan al jugador.
-- **Rayos centinela:** telegrafía ámbar seguida de una descarga roja; funcionan en pasillos este-oeste o norte-sur según su rotación. Los de la ruta principal cubren varios tramos de una vez.
-- **Apagones:** las antorchas y luces ambientales parpadean, se apagan y vuelven; el HUD se oscurece y solo destacan las runas de las trampas y la luz del fantasma.
-- **Apariciones:** una sombra materializa cerca del jugador con un susurro, atraviesa muros y lo persigue. Si contacta, hay susto visual/sonoro, cámara sacudida y pérdida de vida; si se le gana, se desvanece.
-- **Victoria y derrota:** pantallas con estadísticas finales, bonus por tiempo y botones para reintentar o volver al menú.
+- **Linterna:** foco `SpotLight3D` sobre la cámara, con `F` y sonido propio. Funciona en ambas cámaras.
+- **Laberinto conectado:** geometría horneada en `maze.tscn`, con entrada, salida, pasillos, bifurcaciones y callejones sin salida. La navegación usa `navigation/maze_nav.tres`.
+- **150 orbes:** dibujados con un solo `MultiMeshInstance3D`; la recogida se resuelve por distancia al jugador para no crear 150 áreas. Burst de partículas y sonido al recoger.
+- **Llave a los 40 orbes:** permanece oculta hasta reunir 40 y se revela con una animación en una celda a **≥26 m de la puerta** y **≥10 m del jugador**, para que nunca aparezca junto a la salida.
+- **Cristales de poder:** activan el efecto `power` durante 8 segundos, hacen huir a los fantasmas y reaparecen a los 22 segundos.
+- **Cuatro fantasmas:** personalidades vigilante, emboscador, errante y veloz; patrullan celdas alcanzables, persiguen dentro de su radio, huyen con el poder y se dispersan al ser alcanzados. Cada uno aplica un efecto distinto al golpear (escalofrío, destierro, eco o vértigo), desaparece tras el impacto y reaparece lejos del jugador a los 7 segundos.
+- **Energía:** barra grande y siempre visible, con estados verde/amarillo/rojo, parpadeo al agotarse y texto `AGOTADO`. Los fantasmas drenan energía y empujan; las trampas y los rayos quitan vidas. El sprint exige soltar y volver a pulsar tras agotar la energía.
+- **HUD de efectos:** muestra hasta dos efectos activos con su nombre, color y tiempo restante.
+- **Sin minimapa:** el HUD no revela la planta del laberinto; hay que explorar y recordar el recorrido.
+- **Indicador de fantasmas:** aviso de proximidad y latidos cuando un fantasma se acerca.
+- **Efectos de los fantasmas:** cada fantasma aplica un efecto distinto además de drenar energía: Celeste causa **escalofrío** (lentitud temporal), Brasa causa **destierro** (teletransporta al jugador a una celda lejana), Eco causa **eco** (invierte los controles) y Velo causa **vértigo** (lentitud y sacudida). Tras golpear, el fantasma se desvanece y reaparece en una celda lejana del jugador.
+- **Shader de pantalla:** viñeta, pulso de poder, escarcha, marea de sangre, destellos y distorsión, compartido por ambas cámaras.
+- **Trampas dinámicas:** pinchos pulsantes, cuchillos oscilantes y rayos centinela con telegrafía, daño, empuje e invulnerabilidad.
+- **6 eventos ambientales:** apagón, luna de sangre, niebla, terremoto, tormenta y escarcha, con aviso previo, duraciones de 18–22 s y sin solapamientos. El terremoto ralentiza al jugador, la tormenta lanza rayos con aviso en forma de aro y la luna de sangre añade fantasmas extra más rápidos.
+- **Audio:** buses `Music` y `SFX`; 7 temas musicales procedurales (menú, exploración, persecución, poder, evento, victoria y derrota) con prioridades y fundidos. Los efectos de trampas y golpes de fantasmas se reproducen con **volumen reducido** (−12 a −15 dB) para no saturar la partida. Se pueden sustituir por archivos `.ogg` en `assets/music/`.
+- **Calidad gráfica:** Bajo, Medio y Alto. Ajusta glow, SSAO, sombras, MSAA, partículas y densidad de la malla de orbes. Objetivo: 60 FPS en Medio.
+- **Accesibilidad:** reducir destellos y reducir temblores, aplicados a cámara, shaders y atmósfera.
+- **Victoria y derrota:** pantallas con estadísticas finales (orbes, cristales, fantasmas, llave), bonus por tiempo y botones para reintentar o volver al menú.
 - **Pausa real:** Esc detiene el árbol de escena; el menú de pausa funciona con `process_mode = ALWAYS`.
-- **HUD completo** y temas visuales coherentes con la ambientación.
-- **Modo Ruinas Vivas:** Guardián con navegación real por los pasillos, cono de visión de 100° y 11 m, oído, pérdida de rastro, ataque con enfriamiento y zonas seguras para evitar muertes injustas al empezar.
-- **Aguante y ruido:** correr consume aguante y hace ruido; caminar es silencioso pero más lento que el Guardián (4,3 vs 5,2 m/s), y correr es más rápido (7,2 m/s) pero limitado por el aguante.
-- **Refugios:** los braseros azules curan una vida una vez y reinician la IA del Guardián.
-- **Feedback de tensión:** barra de aguante, aviso "¡EL GUARDIÁN TE PERSIGUE!", viñeta roja proporcional a la cercanía y latidos cada vez más rápidos.
-- **Audio sintetizado:** moneda, cristal, llave, salto, daño, puerta, victoria, derrota, clics de menú, pasos, agotamiento, latidos, sonidos 3D del Guardián, avisos/disparos de las trampas y parpadeos, susurros, risas y gritos de las apariciones. Sin archivos de audio externos.
 
 ---
 
-## 7. Arquitectura
+## 8. Arquitectura
 
-- `GameState` (autoload) centraliza puntuación, vidas, monedas, cristales, llave, tiempo, aguante, modo de juego y preferencias, y emite señales (`stamina_changed`, `guardian_alert_changed`, etc.) para desacoplar la UI del gameplay.
-- `Game` hornea la navegación desde el recurso `maze_nav.tres`, conecta el ruido del jugador con el Guardián, suscribe `trap_hit` para mensajes específicos y desactiva todos los sistemas de supervivencia en el modo Clásico.
+- `GameState` (autoload) centraliza puntuación, vidas, orbes, cristales, fantasmas comidos, llave, tiempo, energía, cámara y preferencias. Emite señales (`orbs_changed`, `stamina_changed`, `ghost_alert_changed`, `camera_changed`, etc.) para desacoplar la UI del gameplay.
+- `EffectManager` (autoload) mantiene como máximo dos efectos temporales, con etiquetas, colores y señales. Los eventos del laberinto y los cristales de poder pasan por él.
+- `Music` (autoload) genera temas procedurales en bucle y respeta prioridades (derrota/victoria > evento > poder > persecución > exploración > menú). Los cambios se funden suavemente.
+- `Sfx` (autoload) genera y reproduce efectos de sonido con `AudioStreamWAV`, con reproductores 2D/3D y apagado limpio.
+- `Game` orquesta el nivel: conecta jugador, HUD, cámara, fantasmas, orbes, trampas, puerta, atmósfera y eventos; administra el temporizador y las pantallas finales.
+- `GhostDirector` calcula la amenaza, actualiza el HUD, decide el tema musical y aplica la calidad a los fantasmas.
+- `AtmosphereController` centraliza sol, niebla, antorchas y transiciones de ambiente para los eventos; durante la tormenta genera rayos con aro de aviso, daño e iluminación.
 - `Trap` centraliza detección, enfriamiento, empujón y helpers visuales; `TimedSpikes`, `SwingingBlade` y `PulseBeam` solo definen su ciclo y su telegrafía.
-- `HauntManager` controla los apagones (luces del laberinto, ambiente, niebla y oscuridad del HUD) y genera `Apparition`, que notifica el contacto para el susto y el daño.
-- `Sfx` (autoload) genera y reproduce varios efectos de sonido con `AudioStreamWAV`.
-- `Game` conecta las señales de jugador, puerta, menús y `GameState`; administra el temporizador y las pantallas finales.
+- `MazeMap` comparte la geometría de celdas y muros entre el campo de orbes y los fantasmas.
 - Los coleccionables comparten la clase base `Collectible`, evitando duplicación.
 - Los menús y pantallas se comunican mediante señales propias.
-- Se usan grupos (`player`, `collectibles`, `exit_door`, `hud`), capas de física (Mundo = 1, Jugador = 2, Coleccionables = 3), escenas instanciadas y recursos de tema compartidos.
+- Se usan grupos (`player`, `ghosts`, `collectibles`, `exit_door`, `hud`, `torches`), capas de física (Mundo = 1, Jugador = 2, Coleccionables = 3, Fantasmas = 4), escenas instanciadas y recursos de tema compartidos.
 
 ---
 
-## 8. Cómo probar el proyecto
+## 9. Cómo probar el proyecto
 
 ### Prueba automática incluida
 
@@ -220,72 +245,90 @@ Abre `tools/selftest.tscn` en Godot y pulsa **F6**, o ejecuta desde una terminal
 godot --headless --path . res://tools/selftest.tscn
 ```
 
-El autotest comprueba 74 puntos: acciones del Input Map, teclas, cámara en tercera persona, movimiento, monedas, cristales, llave, bloqueo de puerta sin llave, apertura con llave, daño, invulnerabilidad, pausa, victoria, temporizador, derrota, opciones del menú, aguante/agotamiento/alerta, modo Clásico sin Guardián, existencia y etiquetas de las 9 trampas dinámicas, ciclos de pinchos/rayo, daño y señal `trap_hit`, zona peligrosa del cuchillo, apagón de antorchas/HUD, aparición de la sombra y su daño, y creación del Guardián en modo Ruinas Vivas. Resultado esperado:
+El autotest comprueba **152 puntos**: estado global, señales, efectos temporales, audio y prioridades musicales, volúmenes reducidos de trampas y fantasmas, acciones del Input Map y teclas, menú y opciones, carga y estructura de la escena, HUD (energía verde/amarilla/roja/`AGOTADO`, parpadeo y no solapamiento a 1280×720), campo de 150 orbes, fantasmas (personalidades, navegación, cuatro efectos distintos, desaparición tras golpe, reaparición lejana y devoración), llave oculta hasta los 40 orbes y revelada lejos de la puerta, cámara en tercera/primera persona, linterna, ausencia de minimapa, trampas, efectos de destierro, terremoto y sprint, rayos de tormenta con daño, luna de sangre con fantasmas extra y velocidades restauradas, eventos sin solape y con duración ampliada, calidad gráfica y atmósfera. Resultado esperado:
 
 ```text
-SELFTEST: 74 comprobaciones, 0 fallos
+SELFTEST: 152 comprobaciones, 0 fallos
+```
+
+### Capturas visuales
+
+`tools/capture.tscn` ejecuta el nivel y guarda capturas de spawn, centro del laberinto, primera persona, linterna, poder, niebla, luna de sangre y estados de energía. Es una herramienta de verificación, no forma parte del juego:
+
+```bash
+godot --path . res://tools/capture.tscn -- --size=1280x720 --out=user://capturas
 ```
 
 ### Prueba manual sugerida
 
 1. Abre el proyecto y ejecuta con F5.
 2. Comprueba que el menú principal muestra Jugar, Instrucciones, Opciones y Salir.
-3. Abre Instrucciones y Opciones; modifica volumen, sensibilidad y calidad.
+3. Abre Instrucciones y Opciones; modifica volumen, sensibilidad, calidad y accesibilidad.
 4. Pulsa Jugar.
 5. Verifica que Alex se ve completo en tercera persona y que la cámara sigue con suavidad.
 6. Camina, corre y salta; gira la cámara con el mouse y prueba la rueda.
-7. Acércate a una moneda y a un cristal; comprueba puntuación y mensajes.
-8. Observa el aviso ámbar de los pinchos pulsantes y el rayo centinela, esquiva el cuchillo oscilante y entra en una trampa: pierde una vida, aparece el flash rojo y el personaje parpadea.
-9. Espera un apagón: las antorchas parpadean, la pantalla se oscurece y una sombra susurra. Si te alcanza, verás el susto y perderás una vida; corre para perderla antes de que te toque.
-10. Intenta abrir la puerta sin llave: debe mostrar el mensaje de puerta sellada.
-11. Encuentra la llave, observa el mensaje y el HUD actualizado.
-12. Abre la puerta con E y cruza para ver la pantalla de victoria.
-13. Prueba Esc durante la partida y los botones Continuar, Reiniciar y Menú principal.
-14. Deja que el tiempo llegue a cero o pierde las 3 vidas para ver Game Over y reiniciar.
-15. En Opciones, alterna entre Clásico (el modo inicial) y Ruinas Vivas: comprueba que el Guardián solo aparece en Ruinas Vivas, que Shift consume aguante y genera ruido, y que un brasero azul te devuelve una vida una sola vez.
+7. Pulsa `V` para entrar en primera persona y `F` para encender la linterna.
+8. Recoge orbes y observa la barra de energía al correr; comprueba los estados amarillo, rojo y `AGOTADO`.
+9. Deja que un fantasma te toque: debe drenar energía y aplicarte su efecto, sin quitarte vidas (los rayos de la tormenta sí pueden).
+10. Recoge un cristal de poder y persigue a los fantasmas; comprueba la huida, la dispersión y los puntos.
+11. Sigue recogiendo hasta 40 orbes y localiza la llave revelada: debe aparecer lejos de la puerta de salida.
+12. Espera un evento: verás el presagio de 3 segundos y luego el efecto, que dura bastante más. Comprueba que no se solapan; en la tormenta, aléjate del aro de luz antes de que caiga el rayo.
+13. Corre hasta agotar la energía: el sprint no debe reactivarse solo al recuperarte; suelta y vuelve a pulsar Shift.
+14. Entra en una trampa: pierde una vida, aparece el flash rojo y el personaje parpadea.
+15. Intenta abrir la puerta sin llave y después con llave; ábrela con `E` y cruza para ver la victoria.
+16. Prueba Esc durante la partida y los botones Continuar, Reiniciar y Menú principal.
+17. Deja que el tiempo llegue a cero o pierde las 3 vidas para ver Game Over y reiniciar.
+18. En Opciones, cambia la calidad entre Bajo, Medio y Alto y activa las opciones de accesibilidad.
 
 ---
 
-## 9. Recursos y licencias
+## 10. Recursos y licencias
 
 - **Modelos, decoración y efectos:** creados con mallas primitivas de Godot y composición manual en las escenas.
 - **Texturas:** no se usan imágenes externas. Las superficies de piedra y suelo usan shaders procedurales incluidos en `shaders/`.
-- **Sonido:** efectos sintetizados en tiempo de ejecución por `scripts/sfx.gd`; no se distribuyen archivos de audio de terceros.
+- **Sonido:** efectos sintetizados en tiempo de ejecución por `scripts/sfx.gd`; la música es procedural por defecto y se puede sustituir por `.ogg` propios en `assets/music/`.
 - **Interfaz:** construida con controles de Godot, `StyleBoxFlat` y un tema compartido.
 - **Icono:** `icon.svg` es el icono base incluido con Godot.
 - **Licencias de terceros:** no hay recursos pagos ni descargas manuales obligatorias.
 
 ---
 
-## 10. Funcionalidades terminadas
+## 11. Funcionalidades terminadas
 
 - Proyecto Godot 4 abrible y ejecutable directamente.
-- Menú principal, instrucciones, opciones y salida.
+- Menú principal, instrucciones, opciones, accesibilidad y salida.
+- Modo único de cacería de fantasmas, sin selectores de modo antiguos.
 - Cámara en tercera persona con seguimiento, rotación, zoom, sensibilidad y colisión.
+- Primera persona con transición suave, FOV 80, pitch ±80° y preferencia guardada.
+- Linterna con `F` en ambas cámaras.
 - Alex visible con movimiento, carrera, salto, gravedad, colisiones y animación procedural.
 - Laberinto 3D amplio con entrada, salida, decoración, iluminación, sombras, niebla y antorchas.
-- Monedas, cristales y llave recolectables con puntuación y efectos.
+- 150 orbes con `MultiMeshInstance3D`, llave a los 40 orbes que aparece lejos de la salida, cristales de poder y puntuación.
+- Cuatro fantasmas con navegación, personalidades, estados de patrulla/persecución/huida/dispersión, shader y partículas; efectos de escalofrío, destierro, eco y vértigo.
+- Energía siempre visible con estados de color, parpadeo y `AGOTADO`; drenaje por fantasmas, empuje y sprint que exige soltar la tecla tras agotarse.
 - Trampas fijas y dinámicas (pinchos pulsantes, cuchillos oscilantes y rayos centinela) con aviso, daño, invulnerabilidad, vidas y Game Over.
-- Apagones con parpadeo, oscuridad progresiva y apariciones que atraviesan paredes, susurran, persiguen y producen un susto al contacto.
-- Temporizador de 5 minutos con derrota por tiempo.
+- Seis eventos ambientales con aviso, duración ampliada y sin solapamientos: terremoto que ralentiza, tormenta con rayos avisados por aros y luna de sangre con fantasmas extra más rápidos.
+- `EffectManager` con máximo dos efectos, HUD de efectos y prioridades musicales.
+- Sin minimapa; solo el indicador de fantasmas para mantener la orientación por exploración.
+- Shader de pantalla compartido por ambas cámaras y shader de fantasmas.
+- Audio con buses `Music` y `SFX`, 7 temas procedurales, fundidos y soporte `.ogg`.
+- Calidad Bajo/Medio/Alto y opciones de reducción de destellos y temblores.
+- Temporizador de 7 minutos con derrota por tiempo.
 - Puerta bloqueada por llave, apertura animada y condición de victoria.
 - Puntuación en tiempo real, bonus de salida y bonus por tiempo.
-- HUD completo y legible.
+- HUD completo y legible, validado a 1280×720 y 1920×1080.
 - Pausa real con reinicio y regreso al menú.
 - Pantallas de victoria y derrota con estadísticas y botones funcionales.
-- Modo Ruinas Vivas con Guardián navegando por el laberinto, visión, oído, persecución y ataque.
-- Aguante al correr, ruido, braseros-refugio y feedback visual/sonoro de peligro.
-- Modo Clásico por defecto para jugar sin Guardián ni aguante; Ruinas Vivas sigue disponible en Opciones.
 - Señales, grupos, capas físicas, escenas modulares y autoloads.
-- Pruebas automáticas y manuales.
+- Pruebas automáticas (152 comprobaciones) y herramienta de capturas.
 
 ---
 
-## 11. Limitaciones
+## 12. Limitaciones
 
 - Las animaciones son procedurales (rotación de brazos/piernas y rebote), no se usan animaciones esqueléticas importadas.
-- Hay un único nivel, tal como se solicitó.
-- La música ambiental no está incluida; sí hay efectos de sonido sintetizados.
-- No hay sistema de guardado de partida; solo se guardan las preferencias de audio, control, gráficos y modo de juego.
-- No hay combate ni armas: al Guardián solo se le puede evitar, huir o perderlo, no se le puede atacar.
+- Hay un único nivel y un único modo, tal como se solicitó.
+- La música es procedural por defecto; para usar pistas propias hay que añadir archivos `.ogg` en `assets/music/`.
+- No hay sistema de guardado de partida; solo se guardan las preferencias de audio, control, cámara, linterna, gráficos y accesibilidad.
+- No hay combate: los fantasmas solo se dispersan temporalmente con el poder de los cristales.
 - La malla de navegación (`navigation/maze_nav.tres`) está horneada para este laberinto fijo; si se rediseña el mapa hay que volver a hornearla.

@@ -8,7 +8,8 @@ extends Control
 @onready var graphics_option: OptionButton = %GraphicsOption
 @onready var volume_value: Label = %VolumeValue
 @onready var sensitivity_value: Label = %SensitivityValue
-@onready var mode_option: OptionButton = %ModeOption
+@onready var reduce_flashing_check: CheckButton = %ReduceFlashingCheck
+@onready var reduce_shake_check: CheckButton = %ReduceShakeCheck
 
 
 func _ready() -> void:
@@ -30,18 +31,17 @@ func _ready() -> void:
 	graphics_option.add_item("Medio")
 	graphics_option.add_item("Alto")
 	graphics_option.select(GameState.graphics_quality)
-
-	mode_option.clear()
-	mode_option.add_item("Clásico (sin Guardián)")
-	mode_option.add_item("Ruinas Vivas (supervivencia)")
-	mode_option.select(0 if GameState.game_mode == GameState.MODE_CLASSIC else 1)
+	reduce_flashing_check.button_pressed = GameState.reduce_flashing
+	reduce_shake_check.button_pressed = GameState.reduce_shake
 
 	volume_slider.value_changed.connect(_on_volume_changed)
 	sensitivity_slider.value_changed.connect(_on_sensitivity_changed)
 	graphics_option.item_selected.connect(_on_graphics_selected)
-	mode_option.item_selected.connect(_on_mode_selected)
+	reduce_flashing_check.toggled.connect(_on_reduce_flashing_toggled)
+	reduce_shake_check.toggled.connect(_on_reduce_shake_toggled)
 
 	_update_option_labels()
+	Music.play_theme("menu", true, 0.8)
 	%PlayButton.grab_focus()
 
 
@@ -74,6 +74,8 @@ func _on_options_pressed() -> void:
 func _on_quit_pressed() -> void:
 	Sfx.play("click")
 	GameState.save_settings()
+	Sfx.shutdown()
+	Music.shutdown()
 	get_tree().quit()
 
 
@@ -104,10 +106,16 @@ func _on_sensitivity_changed(value: float) -> void:
 
 func _on_graphics_selected(index: int) -> void:
 	GameState.graphics_quality = clampi(index, 0, 2)
+	GameState.save_settings()
 
 
-func _on_mode_selected(index: int) -> void:
-	GameState.game_mode = GameState.MODE_CLASSIC if index == 0 else GameState.MODE_GUARDIAN
+func _on_reduce_flashing_toggled(enabled: bool) -> void:
+	GameState.reduce_flashing = enabled
+	GameState.save_settings()
+
+
+func _on_reduce_shake_toggled(enabled: bool) -> void:
+	GameState.reduce_shake = enabled
 	GameState.save_settings()
 
 

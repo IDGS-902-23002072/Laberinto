@@ -261,7 +261,7 @@ grow_vertical = 0
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.55, 0.52, 0.46, 1)
 theme_override_font_sizes/font_size = 14
-text = "Proyecto estudiantil · Godot 4 · Aventura 3D en tercera persona"
+text = "Cacería de fantasmas 3D · Godot 4 · Un solo modo, dos cámaras"
 horizontal_alignment = 1
 vertical_alignment = 1
 
@@ -280,7 +280,7 @@ grow_vertical = 0
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.45, 0.43, 0.38, 1)
 theme_override_font_sizes/font_size = 12
-text = "v1.4"
+text = "v2.0"
 horizontal_alignment = 2
 
 [node name="InstructionsPanel" type="Panel" parent="."]
@@ -323,7 +323,7 @@ layout_mode = 2
 custom_minimum_size = Vector2(0, 96)
 theme_override_colors/font_color = Color(0.9, 0.87, 0.78, 1)
 theme_override_font_sizes/font_size = 17
-text = "Alex ha quedado atrapado en un antiguo laberinto. Recoge monedas y cristales, encuentra la llave y cruza la puerta antes de que se agote el tiempo. Los pinchos pulsantes avisan antes de saltar, los cuchillos oscilan y los rayos centinela telegrafían su descarga. De vez en cuando las antorchas se apagan y una sombra helada te persigue: corre o muere.\n\nEn Ruinas Vivas un Guardián patrulla las ruinas: correr hace ruido y gasta aguante, y los braseros azules te devuelven una vida una sola vez. El modo Clásico no tiene Guardián ni aguante."
+text = "Despiertas atrapado en el Laberinto Perdido. Recoge los 150 orbes para que aparezca la llave, abre la puerta y escapa antes de que se agote el tiempo. Cuatro fantasmas recorren los pasillos: no quitan vidas, pero drenan tu energía y te empujan. Los cristales de poder te dan 8 segundos para perseguirlos y dispersarlos.\n\nLas ruinas cambian sin avisar: apagones, lunas de sangre, niebla, terremotos, tormentas y escarcha. Las trampas de pinchos, cuchillos y rayos sí quitan vidas. Usa la linterna (F) y cambia a primera persona (V) cuando necesites precisión."
 autowrap_mode = 3
 
 [node name="ControlsText" type="Label" parent="InstructionsPanel/VBox"]
@@ -333,15 +333,17 @@ theme_override_colors/font_color = Color(0.82, 0.8, 0.72, 1)
 theme_override_font_sizes/font_size = 16
 text = "CONTROLES
 W A S D  ·  Moverse
-SHIFT  ·  Correr (gasta aguante en Ruinas Vivas)
+SHIFT  ·  Correr (consume energía)
 ESPACIO  ·  Saltar
 MOUSE  ·  Girar la cámara
 RUEDA DEL MOUSE  ·  Acercar / alejar
-E  ·  Interactuar con la puerta
+V  ·  Primera / tercera persona
+F  ·  Linterna
+E  ·  Abrir la puerta
 ESC  ·  Pausa
 
 PUNTUACIÓN
-Moneda +10   ·   Cristal +50   ·   Llave +100   ·   Salir +250
+Orbe +10   ·   Cristal +50   ·   Fantasma +75   ·   Llave +100   ·   Salir +250
 Bonus extra por el tiempo restante al escapar."
 autowrap_mode = 3
 
@@ -456,16 +458,22 @@ custom_minimum_size = Vector2(0, 42)
 layout_mode = 2
 text = "Alto"
 
-[node name="ModeTitle" type="Label" parent="OptionsPanel/VBox"]
+[node name="AccessTitle" type="Label" parent="OptionsPanel/VBox"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 17
-text = "Modo de juego"
+text = "Accesibilidad"
 
-[node name="ModeOption" type="OptionButton" parent="OptionsPanel/VBox"]
+[node name="ReduceFlashingCheck" type="CheckButton" parent="OptionsPanel/VBox"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 42)
+custom_minimum_size = Vector2(0, 34)
 layout_mode = 2
-text = "Clásico (sin Guardián)"
+text = "Reducir destellos"
+
+[node name="ReduceShakeCheck" type="CheckButton" parent="OptionsPanel/VBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 34)
+layout_mode = 2
+text = "Reducir temblores"
 
 [node name="Spacer" type="Control" parent="OptionsPanel/VBox"]
 custom_minimum_size = Vector2(0, 12)

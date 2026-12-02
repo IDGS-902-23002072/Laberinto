@@ -82,7 +82,7 @@ layout_mode = 2
 theme_override_colors/font_color = Color(0.82, 0.78, 0.66, 1)
 theme_override_font_sizes/font_size = 19
 text = "Puntuación: 0
-Monedas: 0     Cristales: 0"
+Orbes: 0     Cristales: 0     Fantasmas: 0"
 horizontal_alignment = 1
 vertical_alignment = 1
 

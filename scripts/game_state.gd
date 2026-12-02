@@ -6,45 +6,55 @@ signal score_changed(value: int)
 signal lives_changed(value: int)
 signal time_changed(value: float)
 signal key_changed(has_key: bool)
-signal collectibles_changed(coins: int, crystals: int)
+signal key_ready
+signal orbs_changed(collected: int, total: int)
 signal message_requested(text: String, color: Color)
 signal run_ended(won: bool, reason: String)
 signal stamina_changed(value: float)
-signal guardian_alert_changed(active: bool)
+signal ghost_alert_changed(active: bool)
+signal camera_changed(first_person: bool)
+signal lantern_changed(active: bool)
 
 const STARTING_LIVES := 3
-const STARTING_TIME := 300.0
-const SCORE_COIN := 10
+const STARTING_TIME := 420.0
+const ORBS_TOTAL := 150
+const KEY_ORB_REQUIRED := 40
+const SCORE_ORB := 10
 const SCORE_CRYSTAL := 50
 const SCORE_KEY := 100
 const SCORE_EXIT := 250
+const SCORE_GHOST := 75
 
 const MAX_STAMINA := 100.0
-const STAMINA_DRAIN := 20.0
-const STAMINA_REGEN := 12.0
+const STAMINA_DRAIN := 19.0
+const STAMINA_REGEN := 13.0
 const STAMINA_RECOVER := 25.0
-
-const MODE_CLASSIC := "clasico"
-const MODE_GUARDIAN := "ruinas"
+const POWER_DURATION := 8.0
 
 const SETTINGS_PATH := "user://laberinto_settings.cfg"
 
 var score := 0
 var lives := STARTING_LIVES
-var coins := 0
+var orbs := 0
+var orbs_total := ORBS_TOTAL
 var crystals := 0
+var ghosts_eaten := 0
 var has_key := false
+var key_available := false
 var time_left := STARTING_TIME
 var running := false
 var time_bonus := 0
 var stamina := MAX_STAMINA
 var stamina_exhausted := false
-var guardian_alert := false
+var ghost_alert := false
 
-var game_mode := MODE_CLASSIC
+var first_person := false
+var lantern_on := false
 var mouse_sensitivity := 0.35
 var master_volume := 0.8
-var graphics_quality := 2
+var graphics_quality := 1
+var reduce_flashing := false
+var reduce_shake := false
 
 
 func _ready() -> void:
@@ -55,22 +65,26 @@ func _ready() -> void:
 func reset_run() -> void:
 	score = 0
 	lives = STARTING_LIVES
-	coins = 0
+	orbs = 0
+	orbs_total = ORBS_TOTAL
 	crystals = 0
+	ghosts_eaten = 0
 	has_key = false
+	key_available = false
 	time_left = STARTING_TIME
 	time_bonus = 0
 	stamina = MAX_STAMINA
 	stamina_exhausted = false
-	guardian_alert = false
+	ghost_alert = false
 	running = true
+	EffectManager.clear_all()
 	score_changed.emit(score)
 	lives_changed.emit(lives)
 	time_changed.emit(time_left)
 	key_changed.emit(has_key)
-	collectibles_changed.emit(coins, crystals)
+	orbs_changed.emit(orbs, orbs_total)
 	stamina_changed.emit(stamina)
-	guardian_alert_changed.emit(false)
+	ghost_alert_changed.emit(false)
 
 
 func add_score(amount: int) -> void:
@@ -78,20 +92,32 @@ func add_score(amount: int) -> void:
 	score_changed.emit(score)
 
 
-func add_coin() -> void:
-	coins += 1
-	score += SCORE_COIN
-	collectibles_changed.emit(coins, crystals)
+func add_orb() -> void:
+	orbs += 1
+	score += SCORE_ORB
+	orbs_changed.emit(orbs, orbs_total)
 	score_changed.emit(score)
-	message_requested.emit("Moneda recogida  +%d" % SCORE_COIN, Color(1.0, 0.85, 0.4))
+	if not key_available and orbs >= KEY_ORB_REQUIRED:
+		key_available = true
+		key_ready.emit()
 
 
 func add_crystal() -> void:
 	crystals += 1
 	score += SCORE_CRYSTAL
-	collectibles_changed.emit(coins, crystals)
+	orbs_changed.emit(orbs, orbs_total)
 	score_changed.emit(score)
-	message_requested.emit("Cristal de energía  +%d" % SCORE_CRYSTAL, Color(0.45, 0.95, 1.0))
+	message_requested.emit(
+		"Cristal de poder  +%d · 8 s para cazar fantasmas" % SCORE_CRYSTAL,
+		Color(0.45, 0.95, 1.0)
+	)
+
+
+func add_ghost_score() -> void:
+	ghosts_eaten += 1
+	score += SCORE_GHOST
+	score_changed.emit(score)
+	message_requested.emit("¡Fantasma dispersado!  +%d" % SCORE_GHOST, Color(0.6, 0.9, 1.0))
 
 
 func give_key() -> void:
@@ -131,15 +157,33 @@ func set_stamina(value: float, exhausted: bool = false) -> void:
 	stamina_changed.emit(stamina)
 
 
-func set_guardian_alert(active: bool) -> void:
-	if guardian_alert == active:
+func drain_stamina(amount: float) -> void:
+	if not running:
 		return
-	guardian_alert = active
-	guardian_alert_changed.emit(active)
+	var next := maxf(stamina - maxf(amount, 0.0), 0.0)
+	set_stamina(next, stamina_exhausted or next <= 0.001)
 
 
-func is_guardian_mode() -> bool:
-	return game_mode == MODE_GUARDIAN
+func set_ghost_alert(active: bool) -> void:
+	if ghost_alert == active:
+		return
+	ghost_alert = active
+	ghost_alert_changed.emit(active)
+
+
+func set_camera_mode(first_person_mode: bool) -> void:
+	if first_person == first_person_mode:
+		return
+	first_person = first_person_mode
+	camera_changed.emit(first_person)
+	save_settings()
+
+
+func set_lantern(active: bool) -> void:
+	if lantern_on == active:
+		return
+	lantern_on = active
+	lantern_changed.emit(active)
 
 
 func set_time(value: float) -> void:
@@ -158,8 +202,10 @@ func save_settings() -> void:
 	var cfg := ConfigFile.new()
 	cfg.set_value("audio", "master_volume", master_volume)
 	cfg.set_value("controls", "mouse_sensitivity", mouse_sensitivity)
+	cfg.set_value("controls", "first_person", first_person)
 	cfg.set_value("video", "graphics_quality", graphics_quality)
-	cfg.set_value("game", "mode", game_mode)
+	cfg.set_value("video", "reduce_flashing", reduce_flashing)
+	cfg.set_value("video", "reduce_shake", reduce_shake)
 	cfg.save(SETTINGS_PATH)
 
 
@@ -169,10 +215,10 @@ func load_settings() -> void:
 		return
 	master_volume = float(cfg.get_value("audio", "master_volume", master_volume))
 	mouse_sensitivity = float(cfg.get_value("controls", "mouse_sensitivity", mouse_sensitivity))
-	graphics_quality = int(cfg.get_value("video", "graphics_quality", graphics_quality))
-	game_mode = str(cfg.get_value("game", "mode", game_mode))
-	if game_mode != MODE_CLASSIC and game_mode != MODE_GUARDIAN:
-		game_mode = MODE_CLASSIC
+	first_person = bool(cfg.get_value("controls", "first_person", first_person))
+	graphics_quality = clampi(int(cfg.get_value("video", "graphics_quality", graphics_quality)), 0, 2)
+	reduce_flashing = bool(cfg.get_value("video", "reduce_flashing", reduce_flashing))
+	reduce_shake = bool(cfg.get_value("video", "reduce_shake", reduce_shake))
 
 
 func apply_audio() -> void:

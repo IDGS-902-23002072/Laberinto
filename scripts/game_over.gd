@@ -21,8 +21,9 @@ func show_result(reason: String) -> void:
 			reason_label.text = "El tiempo se ha agotado y las ruinas se cierran..."
 		_:
 			reason_label.text = "Te has quedado sin vidas dentro del laberinto..."
-	stats_label.text = "Puntuación: %d\nMonedas: %d     Cristales: %d" % [
-		GameState.score, GameState.coins, GameState.crystals
+	stats_label.text = "Puntuación: %d\nOrbes: %d / %d     Cristales: %d     Fantasmas: %d" % [
+		GameState.score, GameState.orbs, GameState.orbs_total,
+		GameState.crystals, GameState.ghosts_eaten
 	]
 	show()
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE

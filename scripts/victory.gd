@@ -21,8 +21,9 @@ func show_result() -> void:
 	var minutes := total / 60
 	var seconds := total % 60
 	score_label.text = "PUNTUACIÓN FINAL: %d" % GameState.score
-	stats_label.text = "Tiempo restante: %02d:%02d\nMonedas: %d     Cristales: %d     Llave: %s" % [
-		minutes, seconds, GameState.coins, GameState.crystals,
+	stats_label.text = "Tiempo restante: %02d:%02d\nOrbes: %d / %d     Cristales: %d     Fantasmas: %d     Llave: %s" % [
+		minutes, seconds, GameState.orbs, GameState.orbs_total,
+		GameState.crystals, GameState.ghosts_eaten,
 		"ENCONTRADA" if GameState.has_key else "PENDIENTE"
 	]
 	bonus_label.text = "Bonus por tiempo: +%d   ·   Bonus de salida: +%d" % [

@@ -5,6 +5,9 @@ extends CharacterBody3D
 signal damaged
 signal jumped
 signal noise_emitted(radius: float)
+signal ghost_touched(effect: String, ghost_name: String)
+
+const MazeData = preload("res://scripts/maze_map.gd")
 
 const RUN_NOISE_INTERVAL := 0.35
 const RUN_NOISE_RADIUS := 8.0
@@ -18,6 +21,13 @@ const DAMAGE_NOISE_RADIUS := 12.0
 @export var ground_acceleration := 26.0
 @export var air_acceleration := 9.0
 @export var turn_speed := 13.0
+@export var slow_duration := 4.0
+@export var slow_multiplier := 0.55
+@export var echo_duration := 2.5
+@export var vertigo_duration := 3.0
+@export var vertigo_multiplier := 0.72
+@export var earthquake_multiplier := 0.4
+@export var teleport_min_distance := 16.0
 
 var camera_rig: Node3D = null
 
@@ -34,6 +44,11 @@ var _move_phase := 0.0
 var _base_model_y := 0.0
 var _run_noise_timer := 0.0
 var _footstep_timer := 0.0
+var _ghost_cooldown := 0.0
+var _slow_timer := 0.0
+var _echo_timer := 0.0
+var _vertigo_timer := 0.0
+var _run_needs_release := false
 var _was_on_floor := true
 
 
@@ -44,6 +59,16 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	_ghost_cooldown = maxf(_ghost_cooldown - delta, 0.0)
+	_slow_timer = maxf(_slow_timer - delta, 0.0)
+	_echo_timer = maxf(_echo_timer - delta, 0.0)
+	_vertigo_timer = maxf(_vertigo_timer - delta, 0.0)
+	# Si la energía se agota, el sprint no vuelve solo: hay que soltar la
+	# tecla y pulsarla de nuevo. Evita que se quede corriendo sin querer.
+	if GameState.stamina_exhausted:
+		_run_needs_release = true
+	if not Input.is_action_pressed("run"):
+		_run_needs_release = false
 	if _invulnerable > 0.0:
 		_invulnerable -= delta
 		var flicker := fmod(_invulnerable, 0.18) < 0.09
@@ -62,6 +87,10 @@ func _physics_process(delta: float) -> void:
 
 	var input_x := Input.get_action_strength("move_right") - Input.get_action_strength("move_left")
 	var input_z := Input.get_action_strength("move_forward") - Input.get_action_strength("move_back")
+	if _echo_timer > 0.0:
+		# El eco invierte los controles durante unos segundos.
+		input_x = -input_x
+		input_z = -input_z
 
 	var move_direction := Vector3.ZERO
 	if camera_rig != null:
@@ -79,8 +108,9 @@ func _physics_process(delta: float) -> void:
 	if moving:
 		move_direction = move_direction.normalized()
 
-	var running := Input.is_action_pressed("run") and moving and not GameState.stamina_exhausted
-	var target_speed := run_speed if running else walk_speed
+	var running := wants_to_run() and moving
+	var speed_multiplier := _current_speed_multiplier()
+	var target_speed := (run_speed if running else walk_speed) * speed_multiplier
 	var accel := ground_acceleration if is_on_floor() else air_acceleration
 
 	velocity.x = move_toward(velocity.x, move_direction.x * target_speed, accel * delta)
@@ -105,20 +135,97 @@ func _physics_process(delta: float) -> void:
 	_update_animation(delta, moving)
 
 
-func take_damage(source: String = "", from: Vector3 = Vector3.ZERO) -> void:
+func take_damage(_source: String = "", _from: Vector3 = Vector3.ZERO) -> void:
 	if _invulnerable > 0.0 or not GameState.running:
 		return
 	_invulnerable = 1.6
 	damaged.emit()
 	noise_emitted.emit(DAMAGE_NOISE_RADIUS)
 	GameState.lose_life()
-	if (source == "guardian" or source == "apparition") and from != Vector3.ZERO:
-		var push := global_position - from
-		push.y = 0.0
-		if push.length_squared() > 0.001:
-			velocity += push.normalized() * (6.0 if source == "apparition" else 5.0)
 	if camera_rig != null and camera_rig.has_method("add_shake"):
 		camera_rig.add_shake(0.35)
+
+
+func ghost_touch(from: Vector3, drain: float = 16.0, effect: String = "drain", ghost_name: String = "") -> void:
+	if _ghost_cooldown > 0.0 or not GameState.running:
+		return
+	# El fantasma desaparece tras el golpe; este enfriamiento evita que varios
+	# fantasmas encadenen el mismo susto en el mismo instante.
+	_ghost_cooldown = 1.4
+	var push := global_position - from
+	push.y = 0.0
+
+	var push_strength := 4.2
+	var shake := 0.2
+	var teleport := false
+	match effect:
+		"chill":
+			_slow_timer = maxf(_slow_timer, slow_duration)
+			push_strength = 3.2
+		"teleport":
+			# Brasa destierra al jugador a otra celda lejana del laberinto.
+			teleport = true
+			push_strength = 0.0
+			shake = 0.55
+		"echo":
+			_echo_timer = maxf(_echo_timer, echo_duration)
+			push_strength = 3.6
+		"vertigo":
+			_vertigo_timer = maxf(_vertigo_timer, vertigo_duration)
+			push_strength = 5.0
+			shake = 0.45
+
+	if push.length_squared() > 0.001 and push_strength > 0.0:
+		velocity += push.normalized() * push_strength
+	GameState.drain_stamina(drain)
+	ghost_touched.emit(effect, ghost_name)
+	noise_emitted.emit(DAMAGE_NOISE_RADIUS)
+	if camera_rig != null and camera_rig.has_method("add_shake"):
+		camera_rig.add_shake(shake)
+	if teleport:
+		_teleport_to_far_cell()
+
+
+func wants_to_run() -> bool:
+	return (
+		Input.is_action_pressed("run")
+		and not _run_needs_release
+		and not GameState.stamina_exhausted
+	)
+
+
+func _current_speed_multiplier() -> float:
+	var value := 1.0
+	if _slow_timer > 0.0:
+		value *= slow_multiplier
+	if _vertigo_timer > 0.0:
+		value *= vertigo_multiplier
+	if EffectManager.has("earthquake"):
+		# El terremoto hace que avanzar cueste mucho más.
+		value *= earthquake_multiplier
+	return value
+
+
+func _teleport_to_far_cell() -> void:
+	var cells := MazeData.cells()
+	if cells.is_empty():
+		return
+	var origin := global_position
+	var best := origin
+	var best_distance := -1.0
+	for i in 24:
+		var cell: Vector2 = cells[randi() % cells.size()]
+		var candidate := Vector3(cell.x, 0.05, cell.y)
+		var distance := candidate.distance_to(origin)
+		if distance > best_distance:
+			best_distance = distance
+			best = candidate
+		if distance >= teleport_min_distance:
+			break
+	global_position = best
+	velocity = Vector3.ZERO
+	if camera_rig != null and camera_rig.has_method("snap_to_target"):
+		camera_rig.call("snap_to_target")
 
 
 func _update_stamina(delta: float, running: bool) -> void:
@@ -193,6 +300,12 @@ func _collect_meshes(node: Node) -> void:
 		_meshes.append(node)
 	for child in node.get_children():
 		_collect_meshes(child)
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		# Al perder el foco se puede perder el evento de soltar Shift.
+		_run_needs_release = true
 
 
 func _set_transparency(value: float) -> void:

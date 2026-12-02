@@ -1,9 +1,0 @@
-[gd_scene format=3]
-
-[ext_resource type="Script" path="res://scripts/apparition.gd" id="1_apparition"]
-
-[node name="Apparition" type="Area3D"]
-collision_layer = 0
-collision_mask = 2
-monitoring = true
-script = ExtResource("1_apparition")

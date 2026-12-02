@@ -2,13 +2,14 @@
 
 [ext_resource type="Script" path="res://scripts/hud.gd" id="1_hud"]
 [ext_resource type="Script" path="res://scripts/lives_display.gd" id="2_lives"]
+[ext_resource type="Shader" path="res://shaders/screen_effect.gdshader" id="4_screen"]
 
 [sub_resource type="StyleBoxFlat" id="Style_panel"]
 content_margin_left = 14.0
 content_margin_top = 10.0
 content_margin_right = 14.0
 content_margin_bottom = 10.0
-bg_color = Color(0.045, 0.06, 0.08, 0.82)
+bg_color = Color(0.045, 0.06, 0.08, 0.84)
 border_width_left = 2
 border_width_top = 2
 border_width_right = 2
@@ -23,23 +24,33 @@ shadow_size = 8
 shadow_offset = Vector2(0, 4)
 
 [sub_resource type="StyleBoxFlat" id="Style_bar_bg"]
-bg_color = Color(0.03, 0.04, 0.05, 0.95)
+bg_color = Color(0.03, 0.04, 0.05, 0.96)
 border_width_left = 1
 border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
 border_color = Color(0.42, 0.33, 0.19, 0.8)
-corner_radius_top_left = 4
-corner_radius_top_right = 4
-corner_radius_bottom_right = 4
-corner_radius_bottom_left = 4
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
 
 [sub_resource type="StyleBoxFlat" id="Style_bar_fill"]
-bg_color = Color(0.82, 0.56, 0.2, 1)
-corner_radius_top_left = 4
-corner_radius_top_right = 4
-corner_radius_bottom_right = 4
-corner_radius_bottom_left = 4
+bg_color = Color(0.32, 0.85, 0.45, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[sub_resource type="ShaderMaterial" id="Mat_screen"]
+shader = ExtResource("4_screen")
+shader_parameter/vignette = 0.0
+shader_parameter/power_glow = 0.0
+shader_parameter/frost = 0.0
+shader_parameter/blood = 0.0
+shader_parameter/flash = 0.0
+shader_parameter/distortion = 0.0
+shader_parameter/pulse = 0.0
 
 [node name="HUD" type="CanvasLayer"]
 layer = 10
@@ -53,6 +64,51 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
+
+[node name="ScreenOverlay" type="ColorRect" parent="Root"]
+unique_name_in_owner = true
+material = SubResource("Mat_screen")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(1, 1, 1, 1)
+
+[node name="DarkOverlay" type="ColorRect" parent="Root"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 0)
+
+[node name="DangerOverlay" type="ColorRect" parent="Root"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.4, 0.02, 0.02, 0)
+
+[node name="DamageOverlay" type="ColorRect" parent="Root"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.7, 0.05, 0.05, 0)
 
 [node name="TitlePanel" type="Panel" parent="Root"]
 layout_mode = 1
@@ -93,7 +149,7 @@ theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.8)
 theme_override_constants/shadow_offset_x = 2
 theme_override_constants/shadow_offset_y = 2
 theme_override_font_sizes/font_size = 34
-text = "05:00"
+text = "07:00"
 horizontal_alignment = 1
 vertical_alignment = 1
 
@@ -102,7 +158,7 @@ layout_mode = 1
 offset_left = 20.0
 offset_top = 20.0
 offset_right = 332.0
-offset_bottom = 176.0
+offset_bottom = 190.0
 mouse_filter = 2
 theme_override_styles/panel = SubResource("Style_panel")
 
@@ -122,7 +178,7 @@ theme_override_font_sizes/font_size = 22
 text = "PUNTUACIÓN   0"
 vertical_alignment = 1
 
-[node name="CoinLabel" type="Label" parent="Root/StatsPanel"]
+[node name="OrbLabel" type="Label" parent="Root/StatsPanel"]
 unique_name_in_owner = true
 layout_mode = 1
 offset_left = 16.0
@@ -130,9 +186,9 @@ offset_top = 46.0
 offset_right = 300.0
 offset_bottom = 70.0
 mouse_filter = 2
-theme_override_colors/font_color = Color(1, 0.82, 0.38, 1)
+theme_override_colors/font_color = Color(0.55, 0.95, 1, 1)
 theme_override_font_sizes/font_size = 17
-text = "Monedas:   0"
+text = "Orbes:   0 / 150"
 vertical_alignment = 1
 
 [node name="CrystalLabel" type="Label" parent="Root/StatsPanel"]
@@ -158,7 +214,7 @@ offset_bottom = 126.0
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.75, 0.72, 0.66, 1)
 theme_override_font_sizes/font_size = 17
-text = "Llave:  PENDIENTE"
+text = "Llave:  OCULTA"
 vertical_alignment = 1
 
 [node name="LivesPanel" type="Panel" parent="Root"]
@@ -194,38 +250,42 @@ offset_bottom = 70.0
 mouse_filter = 2
 script = ExtResource("2_lives")
 
-[node name="SurvivalPanel" type="Panel" parent="Root"]
+[node name="EnergyPanel" type="Panel" parent="Root"]
 unique_name_in_owner = true
 layout_mode = 1
-anchor_left = 1.0
-anchor_right = 1.0
-offset_left = -250.0
-offset_top = 112.0
-offset_right = -20.0
-offset_bottom = 208.0
-grow_horizontal = 0
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -290.0
+offset_top = -158.0
+offset_right = 290.0
+offset_bottom = -62.0
+grow_horizontal = 2
+grow_vertical = 0
 mouse_filter = 2
 theme_override_styles/panel = SubResource("Style_panel")
 
-[node name="StaminaTitle" type="Label" parent="Root/SurvivalPanel"]
+[node name="EnergyTitle" type="Label" parent="Root/EnergyPanel"]
 layout_mode = 1
 anchor_right = 1.0
-offset_top = 3.0
+offset_top = 2.0
 offset_bottom = 22.0
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.88, 0.73, 0.42, 1)
-theme_override_font_sizes/font_size = 13
-text = "AGUANTE"
+theme_override_font_sizes/font_size = 14
+text = "ENERGÍA"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="StaminaBar" type="ProgressBar" parent="Root/SurvivalPanel"]
+[node name="EnergyBar" type="ProgressBar" parent="Root/EnergyPanel"]
 unique_name_in_owner = true
 layout_mode = 1
-offset_left = 16.0
+anchor_right = 1.0
+offset_left = 18.0
 offset_top = 24.0
-offset_right = 214.0
-offset_bottom = 50.0
+offset_right = -18.0
+offset_bottom = 60.0
 mouse_filter = 2
 max_value = 100.0
 step = 0.1
@@ -234,43 +294,68 @@ show_percentage = false
 theme_override_styles/background = SubResource("Style_bar_bg")
 theme_override_styles/fill = SubResource("Style_bar_fill")
 
-[node name="StaminaLabel" type="Label" parent="Root/SurvivalPanel"]
+[node name="EnergyStatus" type="Label" parent="Root/EnergyPanel"]
 unique_name_in_owner = true
 layout_mode = 1
 anchor_right = 1.0
-offset_top = 52.0
-offset_bottom = 70.0
+offset_top = 61.0
+offset_bottom = 88.0
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.82, 0.78, 0.68, 1)
-theme_override_font_sizes/font_size = 12
+theme_override_font_sizes/font_size = 14
 text = "Listo para correr"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="DangerLabel" type="Label" parent="Root/SurvivalPanel"]
+[node name="EffectsPanel" type="Panel" parent="Root"]
 unique_name_in_owner = true
-visible = false
+layout_mode = 1
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -304.0
+offset_top = -262.0
+offset_right = -20.0
+offset_bottom = -166.0
+grow_horizontal = 0
+grow_vertical = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Style_panel")
+
+[node name="EffectsTitle" type="Label" parent="Root/EffectsPanel"]
 layout_mode = 1
 anchor_right = 1.0
-offset_top = 70.0
-offset_bottom = 92.0
+offset_top = 2.0
+offset_bottom = 20.0
 mouse_filter = 2
-theme_override_colors/font_color = Color(1, 0.32, 0.24, 1)
-theme_override_colors/font_shadow_color = Color(0.3, 0, 0, 0.9)
-theme_override_constants/shadow_offset_x = 1
-theme_override_constants/shadow_offset_y = 1
-theme_override_font_sizes/font_size = 15
-text = "¡EL GUARDIÁN TE PERSIGUE!"
+theme_override_colors/font_color = Color(0.88, 0.73, 0.42, 1)
+theme_override_font_sizes/font_size = 12
+text = "EFECTOS ACTIVOS"
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="EffectsList" type="VBoxContainer" parent="Root/EffectsPanel"]
+unique_name_in_owner = true
+layout_mode = 1
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 12.0
+offset_top = 22.0
+offset_right = -12.0
+offset_bottom = -4.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 2
 
 [node name="ObjectivePanel" type="Panel" parent="Root"]
 layout_mode = 1
 anchor_top = 1.0
 anchor_bottom = 1.0
 offset_left = 20.0
-offset_top = -154.0
-offset_right = 446.0
+offset_top = -158.0
+offset_right = 340.0
 offset_bottom = -76.0
 grow_vertical = 0
 mouse_filter = 2
@@ -293,12 +378,12 @@ unique_name_in_owner = true
 layout_mode = 1
 offset_left = 14.0
 offset_top = 22.0
-offset_right = 412.0
-offset_bottom = 68.0
+offset_right = 306.0
+offset_bottom = 70.0
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.92, 0.88, 0.78, 1)
-theme_override_font_sizes/font_size = 16
-text = "Encuentra la llave y escapa del laberinto"
+theme_override_font_sizes/font_size = 15
+text = "Recoge orbes, encuentra la llave y escapa"
 autowrap_mode = 3
 vertical_alignment = 1
 
@@ -308,9 +393,9 @@ anchor_left = 0.5
 anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
-offset_left = -470.0
-offset_top = -54.0
-offset_right = 470.0
+offset_left = -560.0
+offset_top = -56.0
+offset_right = 560.0
 offset_bottom = -18.0
 grow_horizontal = 2
 grow_vertical = 0
@@ -319,8 +404,8 @@ theme_override_colors/font_color = Color(0.72, 0.7, 0.64, 0.9)
 theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.9)
 theme_override_constants/shadow_offset_x = 1
 theme_override_constants/shadow_offset_y = 1
-theme_override_font_sizes/font_size = 14
-text = "WASD  mover      SHIFT  correr      ESPACIO  saltar      E  interactuar      RUEDA  zoom      ESC  pausa"
+theme_override_font_sizes/font_size = 13
+text = "WASD mover   ·   SHIFT correr   ·   ESPACIO saltar   ·   E abrir puerta   ·   V cámara   ·   F linterna   ·   ESC pausa"
 horizontal_alignment = 1
 vertical_alignment = 1
 
@@ -331,10 +416,10 @@ anchor_left = 0.5
 anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
-offset_left = -380.0
-offset_top = -190.0
-offset_right = 380.0
-offset_bottom = -156.0
+offset_left = -400.0
+offset_top = -208.0
+offset_right = 400.0
+offset_bottom = -170.0
 grow_horizontal = 2
 grow_vertical = 0
 mouse_filter = 2
@@ -347,38 +432,46 @@ text = ""
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="DarkOverlay" type="ColorRect" parent="Root"]
+[node name="DangerLabel" type="Label" parent="Root"]
 unique_name_in_owner = true
+visible = false
 layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -320.0
+offset_top = 98.0
+offset_right = 320.0
+offset_bottom = 122.0
 grow_horizontal = 2
-grow_vertical = 2
 mouse_filter = 2
-color = Color(0.0, 0.0, 0.0, 0)
+theme_override_colors/font_color = Color(1, 0.32, 0.24, 1)
+theme_override_colors/font_shadow_color = Color(0.3, 0, 0, 0.9)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 1
+theme_override_font_sizes/font_size = 16
+text = "UN FANTASMA ESTÁ CERCA"
+horizontal_alignment = 1
+vertical_alignment = 1
 
-[node name="DangerOverlay" type="ColorRect" parent="Root"]
+[node name="GhostIndicator" type="Label" parent="Root"]
 unique_name_in_owner = true
 layout_mode = 1
-anchors_preset = 15
+anchor_left = 1.0
 anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
+offset_left = -250.0
+offset_top = 360.0
+offset_right = -20.0
+offset_bottom = 386.0
+grow_horizontal = 0
 mouse_filter = 2
-color = Color(0.4, 0.02, 0.02, 0)
-
-[node name="DamageOverlay" type="ColorRect" parent="Root"]
-unique_name_in_owner = true
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-color = Color(0.7, 0.05, 0.05, 0)
+theme_override_colors/font_color = Color(1, 0.55, 0.5, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.9)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 1
+theme_override_font_sizes/font_size = 14
+text = "FANTASMAS: 4"
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="MessageLabel" type="Label" parent="Root"]
 unique_name_in_owner = true
@@ -387,9 +480,9 @@ anchor_left = 0.5
 anchor_top = 0.62
 anchor_right = 0.5
 anchor_bottom = 0.62
-offset_left = -430.0
+offset_left = -470.0
 offset_top = 0.0
-offset_right = 430.0
+offset_right = 470.0
 offset_bottom = 54.0
 grow_horizontal = 2
 mouse_filter = 2

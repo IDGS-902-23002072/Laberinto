@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="El Laberinto Perdido"
-config/description="Aventura 3D en tercera persona: explora un laberinto antiguo, reúne monedas y cristales, encuentra la llave y escapa."
+config/description="Cacería de fantasmas 3D en un laberinto antiguo: recoge 40 de 150 orbes, encuentra la llave lejos de la salida, usa cristales de poder y sobrevive a apagones, terremotos, tormentas con rayos y lunas de sangre."
 run/main_scene="res://scenes/main_menu.tscn"
 config/features=PackedStringArray("4.7", "Forward Plus")
 config/icon="res://icon.svg"
@@ -19,6 +19,8 @@ config/icon="res://icon.svg"
 [autoload]
 
 GameState="*res://scripts/game_state.gd"
+EffectManager="*res://scripts/effect_manager.gd"
+Music="*res://scripts/music.gd"
 Sfx="*res://scripts/sfx.gd"
 
 [display]
@@ -76,12 +78,23 @@ pause={
 "events": [Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":-1,"window_id":0,"alt_pressed":false,"shift_pressed":false,"ctrl_pressed":false,"meta_pressed":false,"pressed":false,"keycode":0,"physical_keycode":4194305,"key_label":0,"unicode":0,"location":0,"echo":false,"script":null)
 ]
 }
+toggle_camera={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":-1,"window_id":0,"alt_pressed":false,"shift_pressed":false,"ctrl_pressed":false,"meta_pressed":false,"pressed":false,"keycode":0,"physical_keycode":86,"key_label":0,"unicode":0,"location":0,"echo":false,"script":null)
+]
+}
+toggle_lantern={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":-1,"window_id":0,"alt_pressed":false,"shift_pressed":false,"ctrl_pressed":false,"meta_pressed":false,"pressed":false,"keycode":0,"physical_keycode":70,"key_label":0,"unicode":0,"location":0,"echo":false,"script":null)
+]
+}
 
 [layer_names]
 
 3d_physics/layer_1="Mundo"
 3d_physics/layer_2="Jugador"
 3d_physics/layer_3="Coleccionables"
+3d_physics/layer_4="Fantasmas"
 
 [physics]
 

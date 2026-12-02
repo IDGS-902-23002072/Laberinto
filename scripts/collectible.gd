@@ -1,8 +1,8 @@
 class_name Collectible
 extends Area3D
-## Base compartida por monedas y cristales: giro, flotación, recogida y efecto.
+## Base compartida por coleccionables: giro, flotación, recogida y efecto.
 
-@export var item_type := "coin"
+@export var item_type := "crystal"
 @export var bob_height := 0.12
 @export var spin_speed := 1.7
 @export var effect_color := Color(1.0, 0.82, 0.3, 1.0)
@@ -40,11 +40,8 @@ func _on_body_entered(body: Node3D) -> void:
 func _collect() -> void:
 	_collected = true
 	monitoring = false
-	match item_type:
-		"coin":
-			GameState.add_coin()
-		"crystal":
-			GameState.add_crystal()
+	if item_type == "crystal":
+		GameState.add_crystal()
 	Sfx.play(item_type, randf_range(0.97, 1.05))
 	_spawn_burst()
 	queue_free()
